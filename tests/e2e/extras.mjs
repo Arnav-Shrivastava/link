@@ -40,7 +40,7 @@ try {
   await main.getByLabel('Task', { exact: true }).fill('Tidy my notes');
   await shot(main, 'routine-editor');
   await button('Save').click();
-  await main.getByText('Focus for 25 minutes, then Add "Tidy my notes"').waitFor();
+  await main.getByText('Focus for 25 minutes, then add "Tidy my notes"').waitFor();
   await shot(main, 'routines');
 
   await go('Integrations');

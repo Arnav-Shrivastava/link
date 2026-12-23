@@ -24,6 +24,7 @@ try {
   await pause(500);
 
   openAi.replies.push(
+    { call: 'use_computer', input: {} },
     type('To', 'sam@example.com'),
     type('Subject', 'Report ready'),
     type('Message', TEXT),

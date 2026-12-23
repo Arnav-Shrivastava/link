@@ -1,7 +1,7 @@
 {
   "name": "link-desktop",
   "productName": "Link",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A voice and text desktop agent for Windows and macOS that shows you what it is about to do.",
   "license": "MIT",
@@ -22,6 +22,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
+    "test:live": "vitest run --config vitest.live.config.ts",
     "test:helper": "vitest run --config vitest.helper.config.ts",
     "check": "npm run typecheck && npm run lint && npm run test",
     "build:helper": "node scripts/build-helper.mjs",

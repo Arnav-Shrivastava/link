@@ -22,7 +22,8 @@ const link = await launchLink({
   env: { LINK_OPENAI_BASE_URL: openAi.url, LINK_TEST_SERVER: services.url },
   settings: { ...ONBOARDED, mode: 'approve_risky', hotkey: 'F19', voiceHotkey: 'F20' },
 });
-const shot = (page, name) => page.screenshot({ path: `artifacts/${name}.png` });
+const shot = (page, name) =>
+  page.screenshot({ path: `artifacts/${name}.png`, omitBackground: true, animations: 'disabled' });
 const choose = (path) =>
   link.app.evaluate(({ dialog }, picked) => {
     dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths: [picked] });
@@ -30,6 +31,7 @@ const choose = (path) =>
 
 try {
   const pill = await link.page('pill');
+  await pill.emulateMedia({ colorScheme: 'dark' });
   await pill.getByRole('button', { name: 'Settings' }).click();
   const main = await link.page('settings');
   const nav = main.getByRole('navigation', { name: 'Main' });
@@ -93,6 +95,12 @@ try {
   await button('Close').click();
 
   if (!elevated) await runTasks();
+  const sizes = openAi.requests.map((body) => ({
+    fixed: JSON.stringify([body.instructions, body.tools]).length,
+    input: JSON.stringify(body.input).length,
+    tools: body.tools?.length,
+  }));
+  console.log('Request sizes in characters:', JSON.stringify(sizes));
 
   async function runTasks() {
     const ask = async (text) => {

@@ -5,6 +5,8 @@ import { join } from 'node:path';
 const PACKAGES = [
   ...['react', 'react-dom', 'scheduler', 'framer-motion', 'motion-dom', 'motion-utils'],
   ...['zustand', 'zod', '@fontsource-variable/hanken-grotesk', 'sherpa-onnx-node'],
+  ...['unpdf', 'ts-fsrs', '@modelcontextprotocol/client', '@modelcontextprotocol/core'],
+  ...['cross-spawn', 'eventsource', 'eventsource-parser', 'jose', 'pkce-challenge'],
 ];
 const parts = PACKAGES.map((name) => {
   const folder = join('node_modules', name);

@@ -13,6 +13,8 @@ import { Routines } from './Routines';
 import { Study } from './Study';
 import { showPage, useHome } from './store';
 
+const money = (usd: number) => (usd > 0 && usd < 0.01 ? 'under $0.01' : `$${usd.toFixed(2)}`);
+
 export function App() {
   const settings = useSettings((state) => state.view);
   const { page, view, notice } = useHome();
@@ -54,8 +56,11 @@ export function App() {
           </button>
         ))}
         <p className="mt-auto px-3 pb-1 text-xs leading-relaxed text-muted tabular-nums">
-          About ${view.spend.todayUsd.toFixed(2)} today
-          <br />${view.spend.monthUsd.toFixed(2)} this month
+          Estimated OpenAI cost
+          <br />
+          {money(view.spend.todayUsd)} today
+          <br />
+          {money(view.spend.monthUsd)} this month
         </p>
       </nav>
       <main className="min-w-0 flex-1 overflow-y-auto px-9 py-8">

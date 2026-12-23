@@ -53,6 +53,12 @@ function describe(step: RoutineStep): string {
   }
 }
 
+const sentence = (steps: RoutineStep[]) =>
+  steps
+    .map(describe)
+    .map((text, index) => (index ? text.charAt(0).toLowerCase() + text.slice(1) : text))
+    .join(', then ');
+
 interface Draft {
   id: string | null;
   name: string;
@@ -97,9 +103,7 @@ export function Routines() {
             <li key={routine.id} className="flex items-center gap-2 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold break-words">{routine.name}</p>
-                <p className="mt-0.5 text-sm text-muted">
-                  {routine.steps.map(describe).join(', then ')}
-                </p>
+                <p className="mt-0.5 text-sm text-muted">{sentence(routine.steps)}</p>
               </div>
               <Button
                 tone="primary"

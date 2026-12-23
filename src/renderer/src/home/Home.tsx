@@ -4,14 +4,11 @@ import { REPEATS } from '../../../shared/assistant';
 import { fieldStyle } from '../settings/fields';
 import { Button } from '../ui/button';
 import { DeleteButton, Empty, IconButton, Panel, Rows } from '../ui/card';
+import { dayName, dayOf, moment, momentInline } from '../ui/dates';
 import { link } from '../ui/link';
 import { attempt, useHome } from './store';
 
 const pad = (value: number) => String(value).padStart(2, '0');
-const dayOf = (date: Date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-const clock = (at: string) =>
-  new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 /** Re-renders often enough for countdowns, and only while there is one. */
 function useNow(active: boolean): number {
@@ -52,14 +49,16 @@ export function Home() {
             `. ${Math.round(plan.focusMinutesToday)} minutes of focus so far`}
         </p>
       </header>
-      <div className="grid gap-x-8 gap-y-8 min-[1080px]:grid-cols-2">
-        <Tasks tasks={plan.tasks} today={dayOf(today)} />
-        <div className="space-y-8">
-          <Timers timers={plan.timers} now={now} />
-          <Reminders reminders={plan.reminders} today={dayOf(today)} />
+      <div className="grid items-start gap-8 min-[980px]:grid-cols-[1.25fr_1fr]">
+        <div className="min-w-0 space-y-8">
+          <Tasks tasks={plan.tasks} today={dayOf(today)} />
+          <Notes plan={plan} />
         </div>
-        <Briefs plan={plan} />
-        <Notes plan={plan} />
+        <div className="min-w-0 space-y-8">
+          <Briefs plan={plan} />
+          <Reminders reminders={plan.reminders} />
+          <Timers timers={plan.timers} now={now} />
+        </div>
       </div>
     </div>
   );
@@ -71,13 +70,7 @@ function Tasks({ tasks, today }: { tasks: TodoItem[]; today: string }) {
   const open = tasks.filter((task) => !task.doneAt);
   const done = tasks.filter((task) => task.doneAt && dayOf(new Date(task.doneAt)) === today);
   const label = (task: TodoItem) =>
-    !task.due
-      ? null
-      : task.due < today
-        ? `Overdue, ${task.due}`
-        : task.due === today
-          ? 'Today'
-          : task.due;
+    !task.due ? null : task.due < today ? `Overdue, ${dayName(task.due)}` : dayName(task.due);
 
   return (
     <Panel title="Tasks">
@@ -206,7 +199,7 @@ function Timers({ timers, now }: { timers: Timer[]; now: number }) {
 
 const REPEAT_LABEL = { none: 'Once', daily: 'Daily', weekdays: 'Weekdays', weekly: 'Weekly' };
 
-function Reminders({ reminders, today }: { reminders: Reminder[]; today: string }) {
+function Reminders({ reminders }: { reminders: Reminder[] }) {
   const [adding, setAdding] = useState(false);
   const [text, setText] = useState('');
   const [at, setAt] = useState('');
@@ -291,9 +284,7 @@ function Reminders({ reminders, today }: { reminders: Reminder[]; today: string 
                 <p className="text-sm break-words">{item.text}</p>
                 <p className={`text-xs ${item.firedAt ? 'text-warn' : 'text-muted'}`}>
                   {item.firedAt ? 'Due since ' : ''}
-                  {dayOf(new Date(item.at)) === today
-                    ? clock(item.at)
-                    : `${new Date(item.at).toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${clock(item.at)}`}
+                  {moment(item.at)}
                   {item.repeat !== 'none' && `, ${REPEAT_LABEL[item.repeat].toLowerCase()}`}
                 </p>
               </div>
@@ -343,12 +334,7 @@ function Briefs({ plan }: { plan: PlanView }) {
       ) : (
         <div className="rounded-xl border border-line bg-raised px-4 py-3.5 text-sm">
           <p className="text-xs text-muted">
-            {newest.id === 'morning' ? 'Morning brief' : 'Recap'},{' '}
-            {new Date(newest.at).toLocaleString([], {
-              weekday: 'long',
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
+            {newest.id === 'morning' ? 'Your day' : 'Recap'}, made {momentInline(newest.at)}
           </p>
           {newest.sections.length === 0 && <p className="mt-2">Nothing planned.</p>}
           {newest.sections.map((section) => (

@@ -33,12 +33,18 @@ const show = (at: Date) =>
     hour: '2-digit',
     minute: '2-digit',
   });
-const range = (event: CalendarEvent) =>
-  event.start?.date
-    ? `${event.start.date}, all day`
-    : event.start?.dateTime && event.end?.dateTime
-      ? `${show(new Date(event.start.dateTime))} to ${show(new Date(event.end.dateTime))}`
-      : 'No time';
+const showDay = (at: Date) =>
+  at.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+const showTime = (at: Date) => at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+/** "Fri, May 1: 9:00 AM to 10:00 AM". The day comes first, so that a one-day list can drop it. */
+function range({ start, end }: CalendarEvent): string {
+  if (start?.date) return `${showDay(new Date(`${start.date}T00:00`))}: all day`;
+  if (!start?.dateTime || !end?.dateTime) return 'No time';
+  const from = new Date(start.dateTime);
+  const to = new Date(end.dateTime);
+  const sameDay = from.toDateString() === to.toDateString();
+  return `${showDay(from)}: ${showTime(from)} to ${sameDay ? showTime(to) : show(to)}`;
+}
 
 function period(from: string, to: string): { start: Date; end: Date } {
   const start = new Date(from);

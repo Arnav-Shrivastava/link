@@ -169,7 +169,12 @@ export async function createServices(options: ServiceOptions) {
     );
     if (outcome.state !== 'done') return [outcome.reason];
     if (outcome.result.text === 'There are no events.') return [];
-    return outcome.result.text.split('\n').map((line) => line.replace(/ \| \[id .*$/, ''));
+    return outcome.result.text.split('\n').map((line) =>
+      line
+        .replace(/^[^:|]*: /, '')
+        .replace(/ \| \[id .*$/, '')
+        .replaceAll(' | ', ', '),
+    );
   };
 
   const addHistory = (entry: HistoryEntry) => {

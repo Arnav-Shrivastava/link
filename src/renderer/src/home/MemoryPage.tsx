@@ -117,9 +117,9 @@ export function MemoryPage() {
       {memories.length > 0 && (
         <div className="flex items-center gap-2">
           <Button onClick={() => void attempt(link.request('memory:export'))}>Export</Button>
-          <span className="ml-auto text-sm text-muted">Delete everything</span>
           <DeleteButton
             label="Delete all memories"
+            text="Delete all"
             onDelete={() => void attempt(link.request('memory:clear'))}
           />
         </div>

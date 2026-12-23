@@ -298,7 +298,8 @@ export function createFiles(options: FilesOptions) {
             name: 'files_undo',
             description: 'Undo the last time Link moved or renamed files.',
             input: z.strictObject({}),
-            risk: 'write',
+            risk: 'critical',
+            reason: 'This moves files back.',
             card: () => ({ title: 'Undo the last file change' }),
             run: () => {
               const count = files.undo();

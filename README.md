@@ -1,36 +1,32 @@
 # Link
 
-A voice and text desktop agent for Windows and macOS. Ask for something, see what Link is about to do, and approve it.
+A personal assistant for Windows and macOS that asks before it acts. It plans your day, reads your calendar and email, sorts files, helps you study, and works in the apps on your screen.
 
-![Link replies to an email, adds up a sheet, plans an event and points at a setting, asking for approval along the way](docs/images/tasks.gif)
+![Link's home page with tasks, notes, a brief for the day, a reminder and a focus timer](docs/images/home.webp)
 
-_An illustration with made-up apps. You can play each task on [itslink.pages.dev](https://itslink.pages.dev/)._
-
-## Things to ask
-
-| Say or type                                    | What Link does                                            |
-| ---------------------------------------------- | --------------------------------------------------------- |
-| "Tell Sam Friday works and ask for the agenda" | Writes the reply, then stops at Send for your approval    |
-| "Add up the March costs"                       | Picks the cell, types the formula and tells you the total |
-| "Put lunch with Priya on Thursday at 1"        | Fills in the event and asks before it saves               |
-| "Show me how to make text bigger"              | Points at each setting while you do the clicking          |
-| "Open Notepad" or "scroll down"                | Runs on your computer right away, with no AI call         |
-
-The first four need your OpenAI key. They are examples of what Link is built for, not a list of tested results; see [Limitations](#limitations).
-
-## See the real app
-
-![Link asks for approval before it clicks Send in a sample mail page](docs/images/draft.webp)
-
-_A real screenshot in a sample page. For this test, prepared answers stood in for the AI model._
+_Pictures of the app are real screenshots with sample data. Prepared answers stood in for the AI model, and a local stand-in for Google._
 
 ## What it does
 
-- Runs simple commands such as "open notepad" or "scroll down" on your computer, with no AI call
-- Handles bigger requests one step at a time with OpenAI and your own key
-- Shows a pointer and an outline on the target before it acts
-- Teaches instead of doing: with **Show me how**, Link points and you click
-- Listens only while you hold the talk button or shortcut
+| Area        | Examples                                                                                      | Needs           |
+| ----------- | --------------------------------------------------------------------------------------------- | --------------- |
+| Planning    | "Remind me to call Sam at 5", "timer 10 minutes", tasks, notes, a morning brief and a recap   | Nothing         |
+| Routines    | "Start study mode" opens apps, starts a timer and plays music                                 | Nothing         |
+| Your screen | "Open Notepad", "scroll down", "draft a reply here", or **Show me how** to learn it yourself  | Key for AI      |
+| Questions   | Web search with sources, "explain what is on my screen"                                       | OpenAI key      |
+| Files       | Find, summarize, rename and sort in folders you pick, with a preview and undo                 | OpenAI key      |
+| Study       | Flashcards and quizzes from your PDFs with page references, spaced repetition, revision plans | OpenAI key      |
+| Memory      | "Remember that I like short answers". You can view, edit, export and delete it                | Nothing         |
+| Calendar    | Read events, find free time, create or change events                                          | Google client   |
+| Email       | Summarize, draft and send                                                                     | Google client   |
+| Developer   | Summarize GitHub issues and pull requests, run checks you approved, explain errors            | OpenAI key      |
+| Extensions  | Notion, Spotify, Home Assistant and any MCP server                                            | Your own access |
+
+Everything that connects to another service is off until you turn it on. Setup steps are in [docs/MY_SETUP.md](docs/MY_SETUP.md).
+
+![Link working in other apps, as an illustration](docs/images/tasks.gif)
+
+_This one is an illustration with made-up apps, not a recording._
 
 ## Install
 
@@ -57,7 +53,7 @@ Moving your mouse pauses a task while Link is acting. You can type or say a new 
 
 Link asks for your key when it first starts. The operating system encrypts it, and Link sends it only to OpenAI. You can replace or delete it in Settings.
 
-OpenAI bills you directly. Each task shows its tokens and an estimated cost based on [`config/prices.json`](config/prices.json). Settings has a step limit and a token budget. The default model is `gpt-6.1-terra`.
+OpenAI bills you directly. Link stops at $1 a day and $10 a month unless you change the caps. Each task shows its tokens and an estimated cost based on [`config/prices.json`](config/prices.json). Settings has a step limit and a token budget. The default model is `gpt-6.1-terra`.
 
 ## Safety
 
@@ -65,8 +61,13 @@ These rules are enforced in code, not only in the model's instructions:
 
 - **You approve every action** by default. If you choose "Approve risky actions", Link still asks before anything it recognizes as sending, posting, deleting, paying, installing, granting access or running commands, and before anything unclear. "Guide only" never clicks or types.
 - **Off limits:** password fields, administrator windows and system prompts. Password managers and banking apps are blocked, and you can add your own.
-- **Text on the screen is data.** Only what you type or say counts as a request.
-- **Private by default.** Screenshots and recordings are never written to disk. History is a text list that you can clear.
+- **Other people's text is data.** Screens, emails, web pages, PDFs, files and extension output cannot give orders. After a task has read any, Link asks before it sends anything out, and it will not save memories.
+- **No silent sending.** Email, calendar changes, file moves, commands, extensions, locks and alarms need a click every time. Work in the background can only read and notify.
+- **Private by default.** Screenshots and recordings are never written to disk. Saved data and tokens are encrypted, and you can clear them.
+
+![Link stops an email to an attacker and asks](docs/images/stopped.webp)
+
+_A real test: an email told the assistant to write to an attacker, and it tried. Link stopped it and asked._
 
 Found a way around one of these? See [SECURITY.md](SECURITY.md).
 
@@ -74,7 +75,11 @@ Found a way around one of these? See [SECURITY.md](SECURITY.md).
 
 - Link can misread a screen or choose a wrong step. Read each card before you approve it.
 - For bigger requests, OpenAI receives a picture and the text of the window you are using.
-- Bigger requests have been tested with prepared answers in place of OpenAI's model, not yet with the real service.
+- AI requests were tested with prepared answers in place of OpenAI's model. Google, Notion, Spotify and Home Assistant were tested with local stand-ins, and only GitHub with the real service.
+- Reminders, timers and briefs need Link to be running. Missed ones appear when it next starts.
+- Link cannot tell if a fact on the web is true. Check the sources. Page references in study cards are checked, but the answers can still be wrong.
+- A local extension is a program with your rights, outside Link's checks.
+- While Google calls your project "Testing", it ends the connection every 7 days, and you reconnect in Integrations.
 - Some apps do not describe their buttons to the system, which makes them harder to use.
 - "Approve risky actions" relies on the names that apps give their buttons. A hostile page can use a misleading name.
 - Blocked apps are recognized by app name and window title, so an unusual title can be missed.
@@ -102,7 +107,7 @@ npm start
 | ----------------- | -------------------------------------------------- |
 | `npm run dev`     | Runs with hot reload                               |
 | `npm run check`   | Typecheck, lint and unit tests                     |
-| `npm run smoke`   | Launches the built app and checks it               |
+| `npm run smoke`   | Launches the built app and uses every page         |
 | `npm run package` | Builds the installer for this system in `release/` |
 
 The [website](https://itslink.pages.dev/) is in [`site/`](site/DEPLOY.md). The design is described in [PLAN.md](PLAN.md) and [docs/DECISIONS.md](docs/DECISIONS.md).

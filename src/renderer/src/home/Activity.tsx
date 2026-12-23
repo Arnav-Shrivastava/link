@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { ActivityEntry } from '../../../shared/assistant';
 import { Section } from '../settings/fields';
-import { Button } from '../ui/button';
+import { DeleteButton } from '../ui/card';
+import { momentInline } from '../ui/dates';
 import { link } from '../ui/link';
 
 const KIND = { task: 'Request', tool: 'Tool', background: 'Background' };
@@ -22,16 +23,15 @@ export function Activity() {
       )}
       {!!entries?.length && (
         <>
-          <Button
-            tone="danger"
-            onClick={() => {
+          <DeleteButton
+            label="Clear all activity"
+            text="Clear activity"
+            onDelete={() => {
               void link.request('activity:clear').then(() => {
                 setEntries([]);
               });
             }}
-          >
-            Clear activity
-          </Button>
+          />
           <ul className="divide-y divide-line rounded-xl border border-line bg-raised">
             {entries.map((entry) => (
               <li key={entry.id}>
@@ -39,7 +39,7 @@ export function Activity() {
                   <summary className="cursor-pointer text-sm font-medium break-words">
                     {entry.title}
                     <span className="ml-2 font-normal text-muted">
-                      {KIND[entry.kind]}, {new Date(entry.at).toLocaleString()}
+                      {KIND[entry.kind]}, {momentInline(entry.at)}
                     </span>
                   </summary>
                   {entry.details.length > 0 && (

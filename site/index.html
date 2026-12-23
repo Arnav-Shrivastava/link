@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Link: a desktop agent that asks first</title>
+    <title>Link: a personal assistant that asks first</title>
     <meta
       name="description"
-      content="Say or type what you want done. Link shows each step on your screen and waits for your approval. Free and open source for Windows, with an experimental Mac build."
+      content="Link plans your day, reads your calendar and email, sorts files, helps you study and works in your apps. It asks before anything is sent, moved or deleted. Free and open source for Windows, with an experimental Mac build."
     />
     <meta name="theme-color" content="#10161f" />
     <link rel="icon" type="image/svg+xml" href="/mark.svg" />
@@ -26,10 +26,10 @@
 
     <main id="main">
       <section class="hero wrap">
-        <h1><span>Your computer, by request.</span> <span>Your call, every step.</span></h1>
+        <h1><span>An assistant that acts.</span> <span>And asks you first.</span></h1>
         <p class="lead">
-          Tell Link what you want done. It works in the apps you already use, points at what it is
-          about to click, and waits for you to approve it.
+          Link plans your day, answers questions, sorts your files, helps you study and works in the
+          apps you already use. Nothing is sent, moved or deleted until you click Approve.
         </p>
         <p class="actions">
           <a class="button" href="https://github.com/Arnav-Shrivastava/link/releases/latest"
@@ -38,267 +38,85 @@
           <a class="quiet" href="#install">Mac and install steps</a>
         </p>
 
-        <figure class="demo">
-          <div class="tabs" role="group" aria-label="Example tasks" hidden>
-            <button type="button" data-show="mail" aria-pressed="true">Reply to an email</button
-            ><button type="button" data-show="sheet" aria-pressed="false">Add up a sheet</button
-            ><button type="button" data-show="calendar" aria-pressed="false">Plan by voice</button
-            ><button type="button" data-show="settings" aria-pressed="false">
-              Learn where things are
-            </button>
-          </div>
-          <div class="stage" aria-hidden="true">
-            <div
-              class="scene show"
-              data-scene="mail"
-              data-note="Link writes the reply, then stops at Send until you approve it."
-            >
-              <div class="window mail">
-                <div class="title">
-                  <i></i>Mail<span><u></u><u></u><u></u></span>
-                </div>
-                <div class="body">
-                  <div class="side">
-                    <b>Inbox</b><span>Drafts</span><span>Sent</span><span>Archive</span>
-                  </div>
-                  <div class="list">
-                    <p class="now"><b>Sam Ortega</b>Planning call</p>
-                    <p><b>Priya Nair</b>Lunch next week?</p>
-                    <p><b>City Library</b>Two books are due</p>
-                    <p><b>Theo Lind</b>Photos from Sunday</p>
-                  </div>
-                  <div class="read">
-                    <h4>Planning call</h4>
-                    <p class="from">Sam Ortega, 9:12</p>
-                    <p>
-                      Morning! Can we move the planning call to Friday at 10? Tuesday is getting
-                      crowded.
-                    </p>
-                    <span class="btn" data-point="1">Reply</span>
-                    <div class="compose" data-at="1">
-                      <div data-point="2">
-                        <span data-write="2"
-                          >Hi Sam, Friday at 10 works for me. Could you send the agenda before
-                          then?</span
-                        >
-                      </div>
-                      <span class="btn main" data-point="3">Send</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="pill">
-                <div class="ask">
-                  <svg class="mic" viewBox="0 0 24 24">
-                    <rect x="9" y="3" width="6" height="11" rx="3" />
-                    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg
-                  ><span class="typed">Tell Sam Friday works and ask for the agenda</span
-                  ><span class="status">Needs approval</span><i class="stop"></i>
-                </div>
-                <ol class="steps">
-                  <li>Click "Reply"</li>
-                  <li>Type 73 characters into "Message"</li>
-                </ol>
-                <div class="card">
-                  <b>Click "Send"</b><span>This may send something to other people.</span>
-                  <div class="buttons"><em>Skip</em><strong>Approve</strong></div>
-                </div>
-              </div>
-            </div>
-            <div
-              class="scene"
-              data-scene="sheet"
-              data-note="Link picks the cell, types the formula and tells you the total."
-            >
-              <div class="window sheet">
-                <div class="title">
-                  <i></i>March costs<span><u></u><u></u><u></u></span>
-                </div>
-                <div class="tools">
-                  <span>File</span><span>Edit</span><span>Insert</span><span>Format</span>
-                </div>
-                <div class="grid">
-                  <i></i><i>A</i><i>B</i><i>C</i><i>1</i><b>Item</b><b>March</b><b>Notes</b><i>2</i
-                  ><span>Train tickets</span><span class="num">186.00</span><span>Paid</span><i>3</i
-                  ><span>Hotel, two nights</span><span class="num">412.50</span><span>Paid</span
-                  ><i>4</i><span>Team lunch</span><span class="num">94.20</span><span></span><i>5</i
-                  ><span>Printing</span><span class="num">61.80</span><span>Due 28 March</span
-                  ><i>6</i><span>Software</span><span class="num">240.00</span><span></span><i>7</i
-                  ><span>Room hire</span><span class="num">290.00</span><span>Paid</span><i>8</i
-                  ><b>Total</b
-                  ><span class="num total" data-point="1 2 3"
-                    ><span data-write="2" data-until="3">=SUM(B2:B7)</span
-                    ><b data-at="3">1,284.50</b></span
-                  ><span></span><i>9</i><span></span><span></span><span></span><i>10</i><span></span
-                  ><span></span><span></span><i>11</i><span></span><span></span><span></span>
-                </div>
-              </div>
-              <div class="pill">
-                <div class="ask">
-                  <svg class="mic" viewBox="0 0 24 24">
-                    <rect x="9" y="3" width="6" height="11" rx="3" />
-                    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg
-                  ><span class="typed">Add up the March costs</span><span class="status">Done</span
-                  ><i class="stop"></i>
-                </div>
-                <ol class="steps">
-                  <li>Click "B8"</li>
-                  <li>Type 11 characters into "B8"</li>
-                  <li>Press Enter</li>
-                </ol>
-                <div class="card">
-                  <b>All done</b><span>March costs come to 1,284.50.</span>
-                  <div class="buttons off"><em>Skip</em><strong>Approve</strong></div>
-                </div>
-              </div>
-            </div>
-            <div
-              class="scene"
-              data-scene="calendar"
-              data-note="A spoken request. Link fills in the event and asks before saving it."
-            >
-              <div class="window cal">
-                <div class="title">
-                  <i></i>Calendar<span><u></u><u></u><u></u></span>
-                </div>
-                <div class="calbar">
-                  <b>This week</b><span class="btn" data-point="1">New event</span>
-                </div>
-                <div class="week">
-                  <div>
-                    <b>Mon <span>18</span></b>
-                    <p class="e one">Team check-in<br />9:30</p>
-                  </div>
-                  <div>
-                    <b>Tue <span>19</span></b>
-                    <p class="e two">Dentist<br />14:00</p>
-                  </div>
-                  <div>
-                    <b>Wed <span>20</span></b>
-                    <p class="e one">Design review<br />11:00</p>
-                  </div>
-                  <div>
-                    <b>Thu <span>21</span></b>
-                  </div>
-                  <div>
-                    <b>Fri <span>22</span></b>
-                    <p class="e two">Planning call<br />10:00</p>
-                  </div>
-                </div>
-                <div class="dialog" data-at="1">
-                  <b>New event</b><label>Title</label>
-                  <p data-point="2"><span data-write="2">Lunch with Priya</span></p>
-                  <label>When</label>
-                  <p data-point="3"><span data-write="3">Thursday 13:00</span></p>
-                  <span class="btn main" data-point="4">Save</span>
-                </div>
-              </div>
-              <div class="pill">
-                <div class="ask">
-                  <svg class="mic" viewBox="0 0 24 24">
-                    <rect x="9" y="3" width="6" height="11" rx="3" />
-                    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg
-                  ><span class="typed">Put lunch with Priya on Thursday at 1</span
-                  ><span class="status">Needs approval</span><i class="stop"></i>
-                </div>
-                <ol class="steps">
-                  <li>Click "New event"</li>
-                  <li>Type 16 characters into "Title"</li>
-                  <li>Type 14 characters into "When"</li>
-                </ol>
-                <div class="card">
-                  <b>Click "Save"</b><span>You approve every action.</span>
-                  <div class="buttons"><em>Skip</em><strong>Approve</strong></div>
-                </div>
-              </div>
-            </div>
-            <div
-              class="scene"
-              data-scene="settings"
-              data-note="With Show me how, Link only points. You do the clicking."
-            >
-              <div class="window sett">
-                <div class="title">
-                  <i></i>Settings<span><u></u><u></u><u></u></span>
-                </div>
-                <div class="body">
-                  <div class="side">
-                    <b>System</b><span>Bluetooth</span><span>Network</span><span>Personalize</span
-                    ><span>Apps</span><span>Accounts</span>
-                  </div>
-                  <div class="pane">
-                    <div class="page" data-until="1">
-                      <h4>System</h4>
-                      <p data-point="1"><b>Display</b>Brightness, scale, night light</p>
-                      <p><b>Sound</b>Volume, output, input</p>
-                      <p><b>Notifications</b>Alerts from apps</p>
-                      <p><b>Power</b>Sleep and battery</p>
-                    </div>
-                    <div class="page" data-at="1">
-                      <h4>System &rsaquo; Display</h4>
-                      <p><b>Brightness</b><i class="slider"></i></p>
-                      <p data-point="2"><b>Scale</b>Make text and apps larger<em>100%</em></p>
-                      <p><b>Resolution</b>Sharpest for this screen<em>1920 x 1080</em></p>
-                      <p><b>Night light</b>Warmer colors in the evening<em>Off</em></p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="pill">
-                <div class="ask">
-                  <svg class="mic" viewBox="0 0 24 24">
-                    <rect x="9" y="3" width="6" height="11" rx="3" />
-                    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg
-                  ><span class="typed">Show me how to make text bigger</span
-                  ><span class="status">Your turn</span><i class="stop"></i>
-                </div>
-                <ol class="steps">
-                  <li>Click Display</li>
-                </ol>
-                <div class="card">
-                  <b>Click Scale</b><span>Link points. You click.</span>
-                  <div class="buttons"><strong>Next step</strong></div>
-                </div>
-              </div>
-            </div>
-            <svg class="pointer" width="38" height="38" viewBox="0 0 34 34">
-              <path d="M1.5 1.5 C12 3 25 5 29 14 C33 24 24 33 14 29 C5 25 3 12 1.5 1.5 Z" />
-              <circle cx="17.5" cy="17.5" r="4" />
-            </svg>
-            <div class="taskbar"><i></i><i></i><i></i><i></i></div>
-          </div>
+        <figure class="shot">
+          <img
+            src="/src/home.webp"
+            width="1383"
+            height="855"
+            alt="Link's home page with tasks, notes, a brief for the day with a calendar event, a reminder and a running focus timer."
+          />
           <figcaption>
-            <span class="note"
-              >Link writes the reply, then stops at Send until you approve it.</span
-            >
-            <button type="button" id="replay" hidden>Pause</button
-            ><small
-              >Illustrations with made-up apps and people. Link's AI steps have been tested with
-              prepared answers, not yet with OpenAI's live service.</small
-            >
+            Every picture on this page is the real app with sample data. For these tests, prepared
+            answers stood in for OpenAI's model, and a local stand-in for Google.
           </figcaption>
         </figure>
       </section>
 
-      <section class="wrap split">
-        <div>
-          <h2>What it does</h2>
-          <p>
-            Ask in plain words, typed or spoken. Link opens apps, clicks, types and scrolls, one
-            step at a time.
-          </p>
-          <p>
-            If you would rather learn than delegate, choose <b>Show me how</b>. Link marks each
-            thing to click on your real screen and leaves the clicking to you.
-          </p>
+      <section class="wrap">
+        <h2>What it does</h2>
+        <div class="features">
+          <article>
+            <img
+              src="/src/quiz.webp"
+              width="1106"
+              height="691"
+              loading="lazy"
+              alt="A quiz question about tides. The right answer is marked, with the page number and the sentence it comes from."
+            />
+            <h3>Study from your own PDFs</h3>
+            <p>
+              Flashcards and quizzes, each with a page number and a quote that Link has checked
+              against the PDF. Cards come back when you are about to forget them.
+            </p>
+          </article>
+          <article>
+            <img
+              src="/src/files.webp"
+              width="850"
+              height="440"
+              loading="lazy"
+              alt="An approval card that lists a file and the new folder and name it will get."
+            />
+            <h3>Sort files, with undo</h3>
+            <p>
+              Only in folders you pick. You see every move before it happens. Link cannot delete a
+              file or replace one.
+            </p>
+          </article>
+          <article>
+            <img
+              src="/src/integrations.webp"
+              width="1106"
+              height="691"
+              loading="lazy"
+              alt="The Integrations page. Google is connected, and GitHub, Notion, Spotify and Home Assistant are off."
+            />
+            <h3>Connect what you use</h3>
+            <p>
+              Google Calendar, Gmail, GitHub, Notion, Spotify, Home Assistant and MCP extensions.
+              All of them stay off until you turn them on, with your own accounts.
+            </p>
+          </article>
+          <article>
+            <img
+              src="/src/routines.webp"
+              width="1106"
+              height="691"
+              loading="lazy"
+              alt="A routine called Study mode that opens Notepad, starts a focus session and plays a playlist."
+            />
+            <h3>Start a routine by name</h3>
+            <p>
+              Say "start study mode" to open apps, start a timer and play music. Every step passes
+              the same checks.
+            </p>
+          </article>
         </div>
-        <ul class="requests" aria-label="Example requests">
-          <li>Open Notepad</li>
-          <li>Scroll down</li>
-          <li>Draft an email to Sam saying the report is ready</li>
-          <li>Fill in this form with my work address</li>
-          <li>Show me where the display scale setting is</li>
-        </ul>
+        <p class="also">
+          It also keeps tasks, notes, reminders and timers, remembers what you ask it to, searches
+          the web with sources, explains what is on your screen, runs the project checks you
+          approved, and can read answers aloud.
+        </p>
       </section>
 
       <figure class="shot wrap">
@@ -323,15 +141,15 @@
             <p>Simple commands such as "scroll down" run on your computer, with no AI call.</p>
           </li>
           <li>
-            <h3>Link looks</h3>
+            <h3>Link picks a way</h3>
             <p>
-              For anything bigger, it reads the window you are in and sends a picture of it to
+              It answers, asks you, calls a tool, or works on the screen. Bigger requests go to
               OpenAI with your key.
             </p>
           </li>
           <li>
-            <h3>One step comes back</h3>
-            <p>Link checks that step against its own rules, points at the target and asks you.</p>
+            <h3>One step at a time</h3>
+            <p>Link checks each step against its own rules, shows you what it will do and asks.</p>
           </li>
           <li>
             <h3>It checks the result</h3>
@@ -357,17 +175,26 @@
                 Link does not type into password fields, act in administrator windows, or look at
                 password managers and banking apps it recognizes.
               </dd>
-              <dt>Text on screen is not an instruction</dt>
-              <dd>Only what you type or say counts as a request.</dd>
+              <dt>Other people's text is not an instruction</dt>
+              <dd>
+                Emails, web pages, PDFs and files cannot give orders. Once a task has read any, Link
+                asks before it sends anything out, and will not save memories.
+              </dd>
             </dl>
           </div>
-          <img
-            src="/src/safety.webp"
-            width="1083"
-            height="805"
-            loading="lazy"
-            alt="Link's safety settings: approve every action, approve risky actions, or guide only, and a list of blocked apps."
-          />
+          <figure class="shot">
+            <img
+              src="/src/stopped.webp"
+              width="850"
+              height="505"
+              loading="lazy"
+              alt="Link asks before sending an email to attacker@evil.example, and warns that the task has read content from other people."
+            />
+            <figcaption>
+              A real test: an email told the assistant to write to an attacker, and it tried. Link
+              stopped it and asked.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
@@ -379,8 +206,9 @@
             Your operating system encrypts the key, and Link sends it only to OpenAI.
           </p>
           <p>
-            Each task shows its tokens and an estimated cost. You can set a step limit and a token
-            budget, and choose another model.
+            Each task shows its tokens and an estimated cost. Link stops at $1 a day and $10 a month
+            unless you change the caps. We estimate about $5 a month for light use and $35 for heavy
+            use.
           </p>
         </div>
         <table>
@@ -400,6 +228,10 @@
             <tr>
               <th scope="row">Output</th>
               <td>$5.00 per million tokens</td>
+            </tr>
+            <tr>
+              <th scope="row">Web search</th>
+              <td>$0.01 each, plus tokens</td>
             </tr>
             <tr>
               <th scope="row">Simple commands</th>
@@ -455,6 +287,11 @@
             you approve it.
           </li>
           <li>
+            AI requests, Google, Notion, Spotify and Home Assistant were tested with local
+            stand-ins, not yet with the live services.
+          </li>
+          <li>Reminders and timers need Link to be running.</li>
+          <li>
             For bigger requests, OpenAI receives a picture and the text of the window you are using.
             Close anything private first.
           </li>
@@ -476,13 +313,16 @@
         <details>
           <summary>Does Link save my screen or voice?</summary>
           <p>
-            No. Screenshots and recordings stay in memory and are never written to disk. History
-            keeps a text list of steps, which you can clear.
+            No. Screenshots and recordings stay in memory and are never written to disk. An
+            encrypted activity list keeps the names of steps, and you can clear it.
           </p>
         </details>
         <details>
           <summary>Can I use it without an OpenAI key?</summary>
-          <p>Yes, for simple commands such as opening apps, scrolling, typing and pressing keys.</p>
+          <p>
+            Yes, for simple commands, tasks, notes, reminders, timers, routines and reviewing
+            flashcards you already have.
+          </p>
         </details>
         <details>
           <summary>Where does my voice go?</summary>
@@ -508,6 +348,5 @@
         <a href="https://github.com/Arnav-Shrivastava/link/security">Report a security problem</a>
       </p>
     </footer>
-    <script type="module" src="/src/demo.js"></script>
   </body>
 </html>

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { Button } from './button';
 import { Icon, type IconName } from './icons';
 
 export function Panel({
@@ -58,7 +59,16 @@ export function IconButton({
 }
 
 /** Deletes only on a second click. */
-export function DeleteButton({ label, onDelete }: { label: string; onDelete: () => void }) {
+export function DeleteButton({
+  label,
+  text,
+  onDelete,
+}: {
+  label: string;
+  /** Shows a button with these words in place of the icon. */
+  text?: string;
+  onDelete: () => void;
+}) {
   const [armed, setArmed] = useState(false);
   useEffect(() => {
     if (!armed) return;
@@ -69,6 +79,19 @@ export function DeleteButton({ label, onDelete }: { label: string; onDelete: () 
       clearTimeout(timer);
     };
   }, [armed]);
+  if (!armed && text) {
+    return (
+      <Button
+        tone="danger"
+        aria-label={label}
+        onClick={() => {
+          setArmed(true);
+        }}
+      >
+        {text}
+      </Button>
+    );
+  }
   if (!armed) {
     return (
       <IconButton

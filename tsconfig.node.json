@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2023"], "types": ["node"] },
-  "include": ["src/main", "src/shared", "tests/unit", "tests/helper", "*.config.ts"]
+  "include": ["src/main", "src/shared", "tests/unit", "tests/helper", "tests/live", "*.config.ts"]
 }

@@ -190,7 +190,7 @@ export class Windows implements TaskScreen {
     const window =
       this.get('settings') ??
       this.#create('settings', {
-        width: 1000,
+        width: 1120,
         height: 720,
         minWidth: 720,
         minHeight: 520,
