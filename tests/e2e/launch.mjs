@@ -1,8 +1,28 @@
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import electronPath from 'electron';
 import { _electron as electron } from 'playwright-core';
+
+/**
+ * GitHub's Windows machines run as administrator, and there Link must refuse every task. Tests check
+ * that refusal instead of the steps that need a task.
+ */
+export const elevated = (() => {
+  if (process.platform !== 'win32') return false;
+  try {
+    execFileSync('fltmc', { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
+export async function expectRefusal(pill) {
+  await pill.getByText('Link does not work as administrator.').waitFor();
+  console.log('This is an administrator account: Link refused the task, as it should.');
+}
 
 /** Starts the built app with a throwaway profile. */
 export async function launchLink({ env = {}, args = [], settings } = {}) {

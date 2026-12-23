@@ -7,7 +7,9 @@ import { Mark } from '../ui/mark';
 import { Activity } from './Activity';
 import { Chat } from './Chat';
 import { Home } from './Home';
+import { Integrations } from './Integrations';
 import { MemoryPage } from './MemoryPage';
+import { Study } from './Study';
 import { showPage, useHome } from './store';
 
 export function App() {
@@ -20,6 +22,8 @@ export function App() {
     Home: <Home />,
     Chat: <Chat />,
     Memory: <MemoryPage />,
+    Study: <Study />,
+    Integrations: <Integrations />,
     Activity: <Activity />,
     Settings: <SettingsPage view={settings} />,
   };

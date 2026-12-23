@@ -17,6 +17,8 @@ export const memoryStore = () => new Store(':memory:', randomBytes(32));
 /** What the stand-in model does next: call a tool, or answer. */
 export type Move = { call: string; input: unknown } | { say: string };
 
+const WAIT = { interval: 4, timeout: 2000 };
+
 export function setupAssistant(options: {
   tools: Tool[];
   moves: Move[];
@@ -76,7 +78,7 @@ export function setupAssistant(options: {
       if (controller.view.status !== status) {
         throw new Error(`${controller.view.status}: ${controller.view.message ?? ''}`);
       }
-    });
+    }, WAIT);
   const decide = (decision: 'approve' | 'skip') =>
     controller.decide(controller.view.approval?.id ?? 0, decision);
   return { adapter, bodies, controller, conversation, decide, log, reach, runner, settings };

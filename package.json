@@ -26,7 +26,7 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "build:helper": "node scripts/build-helper.mjs",
     "icons": "electron scripts/icons.mjs",
-    "smoke": "node tests/e2e/smoke.mjs && node tests/e2e/pages.mjs",
+    "smoke": "node tests/e2e/smoke.mjs && node tests/e2e/pages.mjs && node tests/e2e/tools.mjs",
     "package": "npm run build:helper && npm run build && node scripts/notices.mjs && electron-builder --config electron-builder.config.mjs"
   },
   "dependencies": {

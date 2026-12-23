@@ -1,5 +1,15 @@
 import { join } from 'node:path';
-import { app, dialog, globalShortcut, nativeTheme, safeStorage, session, shell } from 'electron';
+import {
+  app,
+  dialog,
+  globalShortcut,
+  nativeTheme,
+  net,
+  safeStorage,
+  session,
+  shell,
+  type OpenDialogOptions,
+} from 'electron';
 import type { Outcome, SettingsView } from '../shared/ipc';
 import { KeyVault, type Encryption } from './core/key-vault';
 import { checkKey } from './core/openai-key-check';
@@ -13,6 +23,7 @@ import { writeFileAtomic } from './core/json-file';
 import { errorText } from './core/redact';
 import { SettingsStore } from './core/settings-store';
 import { createAdapter, platformDefaults } from './platform';
+import { readPdf } from './study/read-pdf';
 import { SpeechService } from './speech/service';
 import { TaskController } from './task/controller';
 import { bindHotkeys } from './ui/hotkeys';
@@ -76,6 +87,14 @@ export async function startLink(): Promise<void> {
   const priceFile = app.isPackaged
     ? join(process.resourcesPath, 'config', 'prices.json')
     : join(app.getAppPath(), 'config', 'prices.json');
+  const pick = async (choice: OpenDialogOptions): Promise<string | null> => {
+    const window = windows.get('settings');
+    const { filePaths } = await (window
+      ? dialog.showOpenDialog(window, choice)
+      : dialog.showOpenDialog(choice));
+    return filePaths[0] ?? null;
+  };
+  const testServer = app.isPackaged ? null : (process.env['LINK_TEST_SERVER'] ?? null);
   const services = await createServices({
     folder: app.getPath('userData'),
     encryption,
@@ -84,6 +103,28 @@ export async function startLink(): Promise<void> {
       windows.push('assistant', view, ['settings']);
     },
     notify: createNotifier(() => void windows.showMain('Home')),
+    adapter,
+    prepareImage,
+    createRespond: (spend) =>
+      createResponder(openAiBaseUrl(), () => vault.read(), {
+        check: () => {
+          spend.check();
+        },
+        add: (model, usage, searches) => {
+          spend.add(chargeFor(priceFile, model, usage, searches));
+        },
+      }),
+    // With a stand-in server there is no sign-in page to show, only its redirect to follow.
+    openBrowser: async (url) => {
+      if (testServer) await net.fetch(url);
+      else await shell.openExternal(url);
+    },
+    pickFolder: () => pick({ properties: ['openDirectory'] }),
+    pickPdf: () =>
+      pick({ properties: ['openFile'], filters: [{ name: 'PDF', extensions: ['pdf'] }] }),
+    readPdf,
+    privateFolders: [app.getPath('userData')],
+    testServer,
     saveFile: async (name, content) => {
       const window = windows.get('settings');
       const options = { defaultPath: join(app.getPath('documents'), name) };
@@ -107,14 +148,6 @@ export async function startLink(): Promise<void> {
       },
     },
   );
-  const respond = createResponder(openAiBaseUrl(), () => vault.read(), {
-    check: () => {
-      services.spend.check();
-    },
-    add: (model, usage, searches) => {
-      services.spend.add(chargeFor(priceFile, model, usage, searches));
-    },
-  });
   const cost = (model: string, usage: TokenUsage) => estimateCost(priceFile, model, usage);
   const tasks = new TaskController({
     adapter,
@@ -127,11 +160,10 @@ export async function startLink(): Promise<void> {
       windows.push('task', view, ['pill', 'settings']);
     },
     runAgent: services.createRouter({
-      respond,
       estimateCost: cost,
       useScreen: createAgent({
         adapter,
-        askModel: createModelClient(respond),
+        askModel: createModelClient(services.respond),
         prepareImage,
         estimateCost: cost,
       }),

@@ -8,12 +8,18 @@ import { ActivityLog, activitySchema } from '../core/activity';
 import { readJson } from '../core/json-file';
 import { KeyVault, type Encryption } from '../core/key-vault';
 import { errorText } from '../core/redact';
-import { SpendGuard, spendSchema } from '../core/spend';
+import type { Respond } from '../core/openai';
+import { localDay, SpendGuard, spendSchema } from '../core/spend';
 import { openDataKey, Store } from '../core/store';
 import type { HistoryEntry, RunAgent } from '../task/controller';
-import { ToolRunner } from '../tools/runner';
+import { Taint, ToolRunner } from '../tools/runner';
 import type { Tool } from '../tools/tool';
 import type { Handlers } from '../ui/ipc';
+import { createFiles } from '../files/files';
+import { createHub } from '../integrations/hub';
+import { knowledgeTools, type KnowledgeOptions } from '../knowledge/tools';
+import type { PlatformAdapter } from '../platform/adapter';
+import { createStudy } from '../study/study';
 import { createMemory, memorySchema } from '../memory/memory';
 import { createPlanning } from '../planning/feature';
 import type { Notice } from '../planning/planner';
@@ -29,6 +35,17 @@ export interface ServiceOptions {
   settings: () => Settings;
   onChange: (view: AssistantView) => void;
   notify: (notice: Notice) => void;
+  adapter: PlatformAdapter;
+  prepareImage: KnowledgeOptions['prepareImage'];
+  /** Builds the connection to the model once there is a budget to check. */
+  createRespond: (spend: SpendGuard) => Respond;
+  openBrowser: (url: string) => Promise<void>;
+  pickFolder: () => Promise<string | null>;
+  pickPdf: () => Promise<string | null>;
+  readPdf: (data: Uint8Array) => Promise<string[]>;
+  /** Folders with Link's own data, which stay closed to the file tools. */
+  privateFolders: string[];
+  testServer: string | null;
   /** Asks where to save, and writes the file. */
   saveFile: (name: string, content: string) => Promise<void>;
 }
@@ -78,15 +95,63 @@ export async function createServices(options: ServiceOptions) {
     changed,
     options.saveFile,
   );
+  const respond = options.createRespond(spend);
+  const hub = await createHub({ ...options, onChange: changed });
   const planning = createPlanning({
     store,
     notify: options.notify,
     onChange: changed,
     settings: options.settings,
-    agenda: () => Promise.resolve([]),
+    agenda: () => agenda(),
   });
-  const tools: Tool[] = [...memory.tools, ...planning.tools];
-  const runner = new ToolRunner({ tools: () => tools, settings: options.settings, log: activity });
+  const files = createFiles({
+    store,
+    onChange: changed,
+    pickFolder: options.pickFolder,
+    readPdf: options.readPdf,
+    forbidden: options.privateFolders,
+  });
+  const study = createStudy({
+    store,
+    respond,
+    model: () => options.settings().model,
+    readPdf: options.readPdf,
+    pickPdf: options.pickPdf,
+    onChange: changed,
+    addTask: (title, due) => planning.planner.saveTask({ id: null, title, due }),
+  });
+  const fixed: Tool[] = [
+    ...memory.tools,
+    ...planning.tools,
+    ...knowledgeTools({
+      respond,
+      adapter: options.adapter,
+      prepareImage: options.prepareImage,
+      settings: options.settings,
+    }),
+  ];
+  const tools = (): Tool[] => [...fixed, ...files.tools(), ...hub.tools()];
+  const runner = new ToolRunner({ tools, settings: options.settings, log: activity });
+
+  /** Today's events for the brief. Runs in the background, so the gate allows reading only. */
+  const agenda = async (): Promise<string[]> => {
+    if (!hub.google.allows('calendar')) return [];
+    const day = localDay(new Date());
+    const outcome = await runner.call(
+      'calendar_events',
+      { from: `${day}T00:00`, to: `${day}T23:59` },
+      {
+        origin: 'background',
+        taint: new Taint(),
+        guide: false,
+        signal: AbortSignal.timeout(30_000),
+        confirm: null,
+      },
+    );
+    if (outcome.state !== 'done') return [outcome.reason];
+    if (outcome.result.text === 'There are no events.') return [];
+    return outcome.result.text.split('\n').map((line) => line.replace(/ \| \[id .*$/, ''));
+  };
 
   const addHistory = (entry: HistoryEntry) => {
     activity.add({
@@ -109,12 +174,18 @@ export async function createServices(options: ServiceOptions) {
     chat: conversation.turns,
     memories: memory.store.list(),
     plan: planning.planner.view,
+    files: files.files.view,
+    connections: hub.view(),
+    study: { decks: study.study.decks, progress: study.study.progress },
     spend: spend.view,
   });
 
   const handlers = {
     ...memory.handlers,
     ...planning.handlers,
+    ...files.handlers,
+    ...study.handlers,
+    ...hub.handlers,
     'assistant:get': view,
     'activity:get': () => activity.list(),
     'activity:clear': () => {
@@ -129,6 +200,7 @@ export async function createServices(options: ServiceOptions) {
 
   return {
     spend,
+    respond,
     conversation,
     runner,
     handlers,
@@ -143,12 +215,17 @@ export async function createServices(options: ServiceOptions) {
     },
     settingsChanged: () => {
       planning.planner.tick();
+      if (options.settings().paused) study.cancel();
       changed();
     },
-    createRouter: (
-      parts: Pick<AssistantOptions, 'respond' | 'estimateCost' | 'useScreen'>,
-    ): RunAgent =>
-      createAssistant({ ...parts, runner, conversation, memories: () => memory.store.lines() }),
+    createRouter: (parts: Pick<AssistantOptions, 'estimateCost' | 'useScreen'>): RunAgent =>
+      createAssistant({
+        ...parts,
+        respond,
+        runner,
+        conversation,
+        memories: () => memory.store.lines(),
+      }),
     dispose: () => {
       planning.planner.stop();
       store.close();

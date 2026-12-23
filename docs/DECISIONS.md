@@ -75,3 +75,31 @@
 ## 019: Unknown models count at the highest price
 
 2026-12-23. A spending cap that ignored models without a listed price would not be a cap. The check runs before each request, so the last one can end slightly above it.
+
+## 020: The brief is made on this computer
+
+The morning brief and evening recap list tasks, reminders and events without calling the model. They cost nothing, work offline, and give other people's text no model to influence.
+
+## 021: Memory refuses sensitive text
+
+A local check refuses passwords, keys, ID and card numbers, and financial or health details before anything is saved, whether the user or the model asks.
+
+## 022: The user's own Google client, with three separate permissions
+
+Link has no Google client of its own, because Gmail access needs a paid yearly review. The user makes one and chooses calendar, reading and writing separately. Sign-in uses the user's browser, PKCE and a one-time local address.
+
+## 023: File tools cannot delete or replace
+
+`files_move` is the only tool that changes files. It checks every move first, never replaces a file or changes its type, and can be undone. Files that may hold secrets are neither listed nor read, and links are not followed.
+
+## 024: PDFs are read in a separate process
+
+A broken or hostile PDF can only end that process. Cards are kept only if their quote is found on a page of the PDF, so page numbers are checked and not just claimed.
+
+## 025: Web search is a separate request
+
+The model that reads web pages has no other tools. Its answer comes back as untrusted, and searching after a task has read other people's text needs a click, because the question itself could carry data out.
+
+## 026: App tests on administrator machines
+
+GitHub's Windows machines run as administrator, where Link refuses every task. The app tests check that refusal there and run the tasks everywhere else.

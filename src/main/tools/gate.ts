@@ -47,7 +47,12 @@ export function decide(input: GateInput): GateVerdict {
       'Link does not save memories in a task that has read content from other people. Add it on the Memory page.',
     );
   }
-  if (risk === 'critical') return { kind: 'confirm', critical: true, reason: input.reason };
+  if (risk === 'critical') {
+    const warning = tainted
+      ? ' This task has read content from other people, so check that you asked for this.'
+      : '';
+    return { kind: 'confirm', critical: true, reason: input.reason + warning };
+  }
   if (tainted && (input.egress || risk === 'write')) {
     return {
       kind: 'confirm',

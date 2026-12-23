@@ -1,9 +1,12 @@
 import { z } from 'zod';
 import {
+  GOOGLE_ACCESS,
   MEMORY_KINDS,
+  STUDY_RATINGS,
   REPEATS,
   type ActivityEntry,
   type AssistantView,
+  type StudyCard,
   type Page,
 } from './assistant';
 import { settingsPatchSchema, type Settings } from './settings';
@@ -17,6 +20,7 @@ export type PermissionState = 'granted' | 'missing' | 'not_required';
 
 const nothing = z.undefined();
 const id = z.string().min(1).max(100);
+const secret = z.string().trim().min(8).max(1000);
 const localDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const localTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
 
@@ -106,6 +110,46 @@ export const REQUESTS = {
     input: z.strictObject({ kind: z.enum(['task', 'note', 'reminder', 'timer']), id }),
   },
   'plan:brief': { roles: ['settings'], input: z.enum(['morning', 'evening']) },
+  /** Opens the system's folder picker. The window never names a path itself. */
+  'files:add': { roles: ['settings'], input: nothing },
+  'files:remove': { roles: ['settings'], input: id },
+  'files:undo': { roles: ['settings'], input: nothing },
+  'study:import': { roles: ['settings'], input: nothing },
+  'study:cancel': { roles: ['settings'], input: nothing },
+  'study:cards': { roles: ['settings'], input: id },
+  'study:review': {
+    roles: ['settings'],
+    input: z.strictObject({ cardId: id, rating: z.enum(STUDY_RATINGS) }),
+  },
+  'study:plan': {
+    roles: ['settings'],
+    input: z.strictObject({
+      deckId: id,
+      examDate: localDate,
+      sessions: z.int().min(1).max(30),
+    }),
+  },
+  'study:delete': { roles: ['settings'], input: id },
+  'service:connect': {
+    roles: ['settings'],
+    input: z.discriminatedUnion('service', [
+      z.strictObject({
+        service: z.literal('google'),
+        clientId: secret,
+        clientSecret: secret,
+        access: z.array(z.enum(GOOGLE_ACCESS)).min(1),
+      }),
+      z.strictObject({ service: z.literal('github'), token: secret.nullable() }),
+      z.strictObject({ service: z.literal('notion'), token: secret }),
+      z.strictObject({ service: z.literal('spotify'), clientId: secret }),
+      z.strictObject({ service: z.literal('home'), url: z.url().max(300), token: secret }),
+    ]),
+  },
+  'service:reconnect': { roles: ['settings'], input: z.enum(['google', 'spotify']) },
+  'service:disconnect': {
+    roles: ['settings'],
+    input: z.enum(['google', 'spotify', 'github', 'notion', 'home']),
+  },
   /** Opens a page that the last answers cite. Any other address is refused. */
   'source:open': { roles: ['pill', 'settings'], input: z.string().max(4000) },
   'speech:install': { roles: ['settings'], input: nothing },
@@ -144,6 +188,7 @@ interface SpecialOutput {
   'settings:get': SettingsView;
   'activity:get': ActivityEntry[];
   'assistant:get': AssistantView;
+  'study:cards': StudyCard[];
   'permissions:get': Record<PermissionName, PermissionState>;
 }
 export type RequestOutput = {

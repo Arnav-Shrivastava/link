@@ -1,7 +1,15 @@
 import type { Source } from './task';
 
 /** The pages of the main window. */
-export const PAGES = ['Home', 'Chat', 'Memory', 'Activity', 'Settings'] as const;
+export const PAGES = [
+  'Home',
+  'Chat',
+  'Memory',
+  'Study',
+  'Integrations',
+  'Activity',
+  'Settings',
+] as const;
 export type Page = (typeof PAGES)[number];
 
 export interface ActivityEntry {
@@ -78,6 +86,42 @@ export interface PlanView {
   focusMinutesToday: number;
 }
 
+export interface FilesView {
+  folders: { id: string; name: string; path: string }[];
+  /** The last change that can still be undone. */
+  lastChange: { at: string; count: number } | null;
+}
+
+export const STUDY_RATINGS = ['again', 'hard', 'good', 'easy'] as const;
+export type StudyRating = (typeof STUDY_RATINGS)[number];
+export interface StudyCard {
+  id: string;
+  front: string;
+  back: string;
+  wrong: string[];
+  page: number;
+  quote: string;
+  due: boolean;
+}
+export interface DeckView {
+  id: string;
+  name: string;
+  pages: number;
+  examDate: string | null;
+  cards: number;
+  due: number;
+}
+
+type Connection = 'off' | 'connected' | 'expired';
+export const GOOGLE_ACCESS = ['calendar', 'readMail', 'sendMail'] as const;
+export interface ConnectionsView {
+  google: { state: Connection; access: (typeof GOOGLE_ACCESS)[number][]; canReconnect: boolean };
+  github: { state: Connection };
+  notion: { state: Connection };
+  spotify: { state: Connection };
+  home: { state: Connection };
+}
+
 /** Everything the main window shows, apart from settings. Sent whole on each change. */
 export interface AssistantView {
   /** Set when saved data cannot be opened. */
@@ -85,5 +129,8 @@ export interface AssistantView {
   chat: ChatTurn[];
   memories: Memory[];
   plan: PlanView;
+  files: FilesView;
+  connections: ConnectionsView;
+  study: { decks: DeckView[]; progress: string | null };
   spend: { todayUsd: number; monthUsd: number };
 }

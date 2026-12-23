@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { launchLink, ONBOARDED } from './launch.mjs';
+import { elevated, expectRefusal, launchLink, ONBOARDED } from './launch.mjs';
 import { startMockOpenAi, TEST_KEY } from './mock-openai.mjs';
 
 const openAi = await startMockOpenAi();
@@ -25,25 +25,8 @@ try {
   await nav.getByRole('button', { name: 'Chat' }).click();
   await main.getByLabel('Message', { exact: true }).fill('What is the capital of France?');
   await main.getByLabel('Message', { exact: true }).press('Enter');
-  await main.getByText('Paris is the capital of France.').waitFor();
-  await shot(main, 'chat');
-  assert.equal(openAi.requests.at(-1).store, false);
-
-  // Commands that need no model. The timer really runs out and the reminder is really stored.
-  const spent = openAi.requests.length;
-  await main.getByLabel('Message', { exact: true }).fill('timer 1 second');
-  await main.getByLabel('Message', { exact: true }).press('Enter');
-  await pill.getByText('Done. The timer runs for 1 second.').waitFor();
-  await main
-    .getByLabel('Message', { exact: true })
-    .fill('remind me to water the plants tomorrow at 9');
-  await main.getByLabel('Message', { exact: true }).press('Enter');
-  await pill.getByText(/Link will remind you on/).waitFor();
-  assert.equal(openAi.requests.length, spent, 'Clear commands must not call the model');
-  await nav.getByRole('button', { name: 'Home' }).click();
-  await main.getByText('Water the plants').waitFor();
-  await main.getByText('No timers.').waitFor();
-  await shot(main, 'home');
+  if (elevated) await expectRefusal(pill);
+  else await runTasks();
   await nav.getByRole('button', { name: 'Memory' }).click();
   await main.getByLabel('New memory').fill('My password is hunter2');
   await main.getByRole('button', { name: 'Remember' }).click();
@@ -58,6 +41,28 @@ try {
     !readFileSync(join(link.profile, 'link.db')).includes('capital of France'),
     'Saved data must be encrypted on disk',
   );
+
+  async function runTasks() {
+    await main.getByText('Paris is the capital of France.').waitFor();
+    await shot(main, 'chat');
+    assert.equal(openAi.requests.at(-1).store, false);
+
+    // Commands that need no model. The timer really runs out and the reminder is really stored.
+    const spent = openAi.requests.length;
+    await main.getByLabel('Message', { exact: true }).fill('timer 1 second');
+    await main.getByLabel('Message', { exact: true }).press('Enter');
+    await pill.getByText('Done. The timer runs for 1 second.').waitFor();
+    await main
+      .getByLabel('Message', { exact: true })
+      .fill('remind me to water the plants tomorrow at 9');
+    await main.getByLabel('Message', { exact: true }).press('Enter');
+    await pill.getByText(/Link will remind you on/).waitFor();
+    assert.equal(openAi.requests.length, spent, 'Clear commands must not call the model');
+    await nav.getByRole('button', { name: 'Home' }).click();
+    await main.getByText('Water the plants').waitFor();
+    await main.getByText('No timers.').waitFor();
+    await shot(main, 'home');
+  }
 
   assert.deepEqual(link.problems, []);
   console.log('Pages test passed.');
