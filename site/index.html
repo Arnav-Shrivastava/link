@@ -38,36 +38,244 @@
           <a class="quiet" href="#install">Mac and install steps</a>
         </p>
 
-        <figure class="demo" data-step="4">
+        <figure class="demo">
+          <div class="tabs" role="group" aria-label="Example tasks" hidden>
+            <button type="button" data-show="mail" aria-pressed="true">Reply to an email</button
+            ><button type="button" data-show="sheet" aria-pressed="false">Add up a sheet</button
+            ><button type="button" data-show="calendar" aria-pressed="false">Plan by voice</button
+            ><button type="button" data-show="settings" aria-pressed="false">
+              Learn where things are
+            </button>
+          </div>
           <div class="stage" aria-hidden="true">
-            <div class="pill">
-              <div class="ask">
-                <i class="dot"></i><span class="typed">Reply to Sam that Friday works</span>
+            <div
+              class="scene show"
+              data-scene="mail"
+              data-note="Link writes the reply, then stops at Send until you approve it."
+            >
+              <div class="window mail">
+                <div class="title">
+                  <i></i>Mail<span><u></u><u></u><u></u></span>
+                </div>
+                <div class="body">
+                  <div class="side">
+                    <b>Inbox</b><span>Drafts</span><span>Sent</span><span>Archive</span>
+                  </div>
+                  <div class="list">
+                    <p class="now"><b>Sam Ortega</b>Planning call</p>
+                    <p><b>Priya Nair</b>Lunch next week?</p>
+                    <p><b>City Library</b>Two books are due</p>
+                    <p><b>Theo Lind</b>Photos from Sunday</p>
+                  </div>
+                  <div class="read">
+                    <h4>Planning call</h4>
+                    <p class="from">Sam Ortega, 9:12</p>
+                    <p>
+                      Morning! Can we move the planning call to Friday at 10? Tuesday is getting
+                      crowded.
+                    </p>
+                    <span class="btn" data-point="1">Reply</span>
+                    <div class="compose" data-at="1">
+                      <div data-point="2">
+                        <span data-write="2"
+                          >Hi Sam, Friday at 10 works for me. Could you send the agenda before
+                          then?</span
+                        >
+                      </div>
+                      <span class="btn main" data-point="3">Send</span>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="card">
-                <b>Click "Send"</b>
-                <span>This may send something to other people.</span>
-                <div><em>Skip</em><strong>Approve</strong></div>
+              <div class="pill">
+                <div class="ask">
+                  <svg class="mic" viewBox="0 0 24 24">
+                    <rect x="9" y="3" width="6" height="11" rx="3" />
+                    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg
+                  ><span class="typed">Tell Sam Friday works and ask for the agenda</span
+                  ><span class="status">Needs approval</span><i class="stop"></i>
+                </div>
+                <ol class="steps">
+                  <li>Click "Reply"</li>
+                  <li>Type 73 characters into "Message"</li>
+                </ol>
+                <div class="card">
+                  <b>Click "Send"</b><span>This may send something to other people.</span>
+                  <div class="buttons"><em>Skip</em><strong>Approve</strong></div>
+                </div>
               </div>
             </div>
-            <div class="app">
-              <div class="line w40"></div>
-              <div class="line w70"></div>
-              <div class="line w55"></div>
-              <div class="reply">
-                <span class="written">Friday works for me. See you then.</span>
+            <div
+              class="scene"
+              data-scene="sheet"
+              data-note="Link picks the cell, types the formula and tells you the total."
+            >
+              <div class="window sheet">
+                <div class="title">
+                  <i></i>March costs<span><u></u><u></u><u></u></span>
+                </div>
+                <div class="tools">
+                  <span>File</span><span>Edit</span><span>Insert</span><span>Format</span>
+                </div>
+                <div class="grid">
+                  <i></i><i>A</i><i>B</i><i>C</i><i>1</i><b>Item</b><b>March</b><b>Notes</b><i>2</i
+                  ><span>Train tickets</span><span class="num">186.00</span><span>Paid</span><i>3</i
+                  ><span>Hotel, two nights</span><span class="num">412.50</span><span>Paid</span
+                  ><i>4</i><span>Team lunch</span><span class="num">94.20</span><span></span><i>5</i
+                  ><span>Printing</span><span class="num">61.80</span><span>Due 28 March</span
+                  ><i>6</i><span>Software</span><span class="num">240.00</span><span></span><i>7</i
+                  ><span>Room hire</span><span class="num">290.00</span><span>Paid</span><i>8</i
+                  ><b>Total</b
+                  ><span class="num total" data-point="1 2 3"
+                    ><span data-write="2" data-until="3">=SUM(B2:B7)</span
+                    ><b data-at="3">1,284.50</b></span
+                  ><span></span><i>9</i><span></span><span></span><span></span><i>10</i><span></span
+                  ><span></span><span></span><i>11</i><span></span><span></span><span></span>
+                </div>
               </div>
-              <div class="send">Send</div>
+              <div class="pill">
+                <div class="ask">
+                  <svg class="mic" viewBox="0 0 24 24">
+                    <rect x="9" y="3" width="6" height="11" rx="3" />
+                    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg
+                  ><span class="typed">Add up the March costs</span><span class="status">Done</span
+                  ><i class="stop"></i>
+                </div>
+                <ol class="steps">
+                  <li>Click "B8"</li>
+                  <li>Type 11 characters into "B8"</li>
+                  <li>Press Enter</li>
+                </ol>
+                <div class="card">
+                  <b>All done</b><span>March costs come to 1,284.50.</span>
+                  <div class="buttons off"><em>Skip</em><strong>Approve</strong></div>
+                </div>
+              </div>
+            </div>
+            <div
+              class="scene"
+              data-scene="calendar"
+              data-note="A spoken request. Link fills in the event and asks before saving it."
+            >
+              <div class="window cal">
+                <div class="title">
+                  <i></i>Calendar<span><u></u><u></u><u></u></span>
+                </div>
+                <div class="calbar">
+                  <b>This week</b><span class="btn" data-point="1">New event</span>
+                </div>
+                <div class="week">
+                  <div>
+                    <b>Mon <span>18</span></b>
+                    <p class="e one">Team check-in<br />9:30</p>
+                  </div>
+                  <div>
+                    <b>Tue <span>19</span></b>
+                    <p class="e two">Dentist<br />14:00</p>
+                  </div>
+                  <div>
+                    <b>Wed <span>20</span></b>
+                    <p class="e one">Design review<br />11:00</p>
+                  </div>
+                  <div>
+                    <b>Thu <span>21</span></b>
+                  </div>
+                  <div>
+                    <b>Fri <span>22</span></b>
+                    <p class="e two">Planning call<br />10:00</p>
+                  </div>
+                </div>
+                <div class="dialog" data-at="1">
+                  <b>New event</b><label>Title</label>
+                  <p data-point="2"><span data-write="2">Lunch with Priya</span></p>
+                  <label>When</label>
+                  <p data-point="3"><span data-write="3">Thursday 13:00</span></p>
+                  <span class="btn main" data-point="4">Save</span>
+                </div>
+              </div>
+              <div class="pill">
+                <div class="ask">
+                  <svg class="mic" viewBox="0 0 24 24">
+                    <rect x="9" y="3" width="6" height="11" rx="3" />
+                    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg
+                  ><span class="typed">Put lunch with Priya on Thursday at 1</span
+                  ><span class="status">Needs approval</span><i class="stop"></i>
+                </div>
+                <ol class="steps">
+                  <li>Click "New event"</li>
+                  <li>Type 16 characters into "Title"</li>
+                  <li>Type 14 characters into "When"</li>
+                </ol>
+                <div class="card">
+                  <b>Click "Save"</b><span>You approve every action.</span>
+                  <div class="buttons"><em>Skip</em><strong>Approve</strong></div>
+                </div>
+              </div>
+            </div>
+            <div
+              class="scene"
+              data-scene="settings"
+              data-note="With Show me how, Link only points. You do the clicking."
+            >
+              <div class="window sett">
+                <div class="title">
+                  <i></i>Settings<span><u></u><u></u><u></u></span>
+                </div>
+                <div class="body">
+                  <div class="side">
+                    <b>System</b><span>Bluetooth</span><span>Network</span><span>Personalize</span
+                    ><span>Apps</span><span>Accounts</span>
+                  </div>
+                  <div class="pane">
+                    <div class="page" data-until="1">
+                      <h4>System</h4>
+                      <p data-point="1"><b>Display</b>Brightness, scale, night light</p>
+                      <p><b>Sound</b>Volume, output, input</p>
+                      <p><b>Notifications</b>Alerts from apps</p>
+                      <p><b>Power</b>Sleep and battery</p>
+                    </div>
+                    <div class="page" data-at="1">
+                      <h4>System &rsaquo; Display</h4>
+                      <p><b>Brightness</b><i class="slider"></i></p>
+                      <p data-point="2"><b>Scale</b>Make text and apps larger<em>100%</em></p>
+                      <p><b>Resolution</b>Sharpest for this screen<em>1920 x 1080</em></p>
+                      <p><b>Night light</b>Warmer colors in the evening<em>Off</em></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="pill">
+                <div class="ask">
+                  <svg class="mic" viewBox="0 0 24 24">
+                    <rect x="9" y="3" width="6" height="11" rx="3" />
+                    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg
+                  ><span class="typed">Show me how to make text bigger</span
+                  ><span class="status">Your turn</span><i class="stop"></i>
+                </div>
+                <ol class="steps">
+                  <li>Click Display</li>
+                </ol>
+                <div class="card">
+                  <b>Click Scale</b><span>Link points. You click.</span>
+                  <div class="buttons"><strong>Next step</strong></div>
+                </div>
+              </div>
             </div>
             <svg class="pointer" width="38" height="38" viewBox="0 0 34 34">
               <path d="M1.5 1.5 C12 3 25 5 29 14 C33 24 24 33 14 29 C5 25 3 12 1.5 1.5 Z" />
               <circle cx="17.5" cy="17.5" r="4" />
             </svg>
+            <div class="taskbar"><i></i><i></i><i></i><i></i></div>
           </div>
           <figcaption>
-            Illustration: a request is typed, Link writes the reply, points at Send, and stops for
-            approval.
-            <button type="button" id="replay">Replay</button>
+            <span class="note"
+              >Link writes the reply, then stops at Send until you approve it.</span
+            >
+            <button type="button" id="replay" hidden>Pause</button
+            ><small
+              >Illustrations with made-up apps and people. Link's AI steps have been tested with
+              prepared answers, not yet with OpenAI's live service.</small
+            >
           </figcaption>
         </figure>
       </section>
@@ -88,6 +296,7 @@
           <li>Open Notepad</li>
           <li>Scroll down</li>
           <li>Draft an email to Sam saying the report is ready</li>
+          <li>Fill in this form with my work address</li>
           <li>Show me where the display scale setting is</li>
         </ul>
       </section>

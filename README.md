@@ -2,6 +2,24 @@
 
 A voice and text desktop agent for Windows and macOS. Ask for something, see what Link is about to do, and approve it.
 
+![Link replies to an email, adds up a sheet, plans an event and points at a setting, asking for approval along the way](docs/images/tasks.gif)
+
+_An illustration with made-up apps. You can play each task on [itslink.pages.dev](https://itslink.pages.dev/)._
+
+## Things to ask
+
+| Say or type                                    | What Link does                                            |
+| ---------------------------------------------- | --------------------------------------------------------- |
+| "Tell Sam Friday works and ask for the agenda" | Writes the reply, then stops at Send for your approval    |
+| "Add up the March costs"                       | Picks the cell, types the formula and tells you the total |
+| "Put lunch with Priya on Thursday at 1"        | Fills in the event and asks before it saves               |
+| "Show me how to make text bigger"              | Points at each setting while you do the clicking          |
+| "Open Notepad" or "scroll down"                | Runs on your computer right away, with no AI call         |
+
+The first four need your OpenAI key. They are examples of what Link is built for, not a list of tested results; see [Limitations](#limitations).
+
+## See the real app
+
 ![Link asks for approval before it clicks Send in a sample mail page](docs/images/draft.webp)
 
 _A real screenshot in a sample page. For this test, prepared answers stood in for the AI model._
@@ -87,7 +105,7 @@ npm start
 | `npm run smoke`   | Launches the built app and checks it               |
 | `npm run package` | Builds the installer for this system in `release/` |
 
-The website is in [`site/`](site/DEPLOY.md). The design is described in [PLAN.md](PLAN.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
+The [website](https://itslink.pages.dev/) is in [`site/`](site/DEPLOY.md). The design is described in [PLAN.md](PLAN.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## License
 
