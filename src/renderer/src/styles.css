@@ -1,14 +1,96 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/hanken-grotesk/index.css';
 
-@theme {
-  --color-surface: #10161f;
-  --color-text: #f5f0e8;
-  --color-muted: #a9b0ba;
-  --color-accent: #2fc4b2;
-  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+@theme inline {
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --font-sans: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
 }
 
+:root {
+  color-scheme: dark;
+  --surface: #10161f;
+  --raised: #19212d;
+  --sunken: #0b1018;
+  --line: #2c3746;
+  --text: #f6f1e9;
+  --muted: #a8b1be;
+  --accent: #35c9b6;
+  --on-accent: #06211e;
+  --warn: #f0b45a;
+  --danger: #ff8a7a;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --surface: #fbf8f3;
+    --raised: #ffffff;
+    --sunken: #f1ece3;
+    --line: #d9d3c8;
+    --text: #18202b;
+    --muted: #596473;
+    --accent: #0b7f72;
+    --on-accent: #ffffff;
+    --warn: #8f5600;
+    --danger: #b3362a;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
 body {
-  background: var(--color-surface);
-  color: var(--color-text);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.settings body {
+  background: var(--surface);
+}
+.pill body,
+.overlay body {
+  background: transparent;
+  overflow: hidden;
+}
+.pill #root {
+  height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.drag {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+.panel-shadow {
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.05) inset,
+    0 10px 24px rgb(0 0 0 / 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

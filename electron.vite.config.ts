@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
@@ -7,8 +8,6 @@ const PRODUCTION_CSP = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
-  // Motion writes inline style attributes, never inline <style> or <script> blocks.
-  "style-src-attr 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'none'",
@@ -41,5 +40,20 @@ export default defineConfig({
       rolldownOptions: { output: { format: 'cjs', entryFileNames: '[name].cjs' } },
     },
   },
-  renderer: { plugins: [react(), tailwindcss(), strictCsp()] },
+  renderer: {
+    plugins: [react(), tailwindcss(), strictCsp()],
+    build: {
+      // The content policy blocks data: fonts, so never inline assets.
+      assetsInlineLimit: 0,
+      rolldownOptions: {
+        // An object, not an array: electron-vite merges arrays with its own empty default.
+        input: Object.fromEntries(
+          ['pill', 'settings', 'overlay'].map((page) => [
+            page,
+            resolve('src/renderer', `${page}.html`),
+          ]),
+        ),
+      },
+    },
+  },
 });

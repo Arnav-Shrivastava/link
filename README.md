@@ -2,7 +2,7 @@
 
 A voice and text desktop agent for Windows and macOS. Ask for something, see what Link is about to do, and approve it.
 
-> **Early development.** This is only the scaffold: Link cannot control your computer yet. See [progress](docs/PROGRESS.md) and the [plan](PLAN.md).
+> **Early development.** The interface works, but Link cannot control your computer yet. See [progress](docs/PROGRESS.md) and the [plan](PLAN.md).
 
 ## Build from source
 

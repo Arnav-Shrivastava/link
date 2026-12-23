@@ -12,6 +12,9 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: { project: ['./tsconfig.node.json', './tsconfig.web.json'] },
     },
+    rules: {
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+    },
   },
   {
     files: ['src/renderer/**/*.tsx'],
@@ -34,4 +37,8 @@ export default tseslint.config(
     },
   },
   { files: ['**/*.{js,mjs}'], languageOptions: { globals: globals.node } },
+  {
+    files: ['src/renderer/public/*.js'],
+    languageOptions: { globals: globals.audioWorklet },
+  },
 );

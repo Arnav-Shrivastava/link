@@ -12,7 +12,7 @@
 ## Not verified
 
 - Anything on macOS. There is no Mac to test on.
-- CI, until the first push runs it.
+- Tray menu clicks and rebinding a hotkey by hand.
 - `npm run dev` hot reload.
 
 ## Known facts about the development PC

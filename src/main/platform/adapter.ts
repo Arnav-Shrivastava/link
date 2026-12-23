@@ -1,8 +1,7 @@
 import type { Point, Rect } from '../../shared/geometry';
 import type { Snapshot, WindowInfo } from '../../shared/ui-tree';
 
-export type PermissionName = 'accessibility' | 'screen_recording' | 'microphone';
-export type PermissionState = 'granted' | 'missing' | 'not_required';
+import type { PermissionName, PermissionState } from '../../shared/ipc';
 export type MouseButton = 'left' | 'right';
 
 export interface Screenshot {
@@ -17,8 +16,6 @@ export interface Screenshot {
  * checks the platform itself. Coordinates are physical pixels on the virtual desktop.
  */
 export interface PlatformAdapter {
-  readonly defaultHotkey: string;
-
   getPermissions(): Promise<Record<PermissionName, PermissionState>>;
   openPermissionSettings(permission: PermissionName): Promise<void>;
 

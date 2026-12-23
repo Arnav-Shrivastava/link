@@ -1,45 +1,82 @@
-// Launches the built app with a throwaway profile and checks its security settings.
+// Launches the built app, walks through onboarding and settings, and checks its security.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import electronPath from 'electron';
-import { _electron as electron } from 'playwright-core';
+import { launchLink } from './launch.mjs';
+import { startMockOpenAi, TEST_KEY } from './mock-openai.mjs';
 
-const profile = mkdtempSync(join(tmpdir(), 'link-smoke-'));
-const app = await electron.launch({
-  executablePath: electronPath,
-  args: ['.'],
-  env: { ...process.env, LINK_USER_DATA_DIR: profile },
-  timeout: 30_000,
-});
+const openAi = await startMockOpenAi();
+const link = await launchLink({ env: { LINK_OPENAI_BASE_URL: openAi.url } });
+const shot = (page, name) => page.screenshot({ path: `artifacts/${name}.png` });
 
 try {
-  const page = await app.firstWindow();
-  const problems = [];
-  page.on('pageerror', (error) => problems.push(error.message));
-  await page.getByRole('heading', { name: 'Link' }).waitFor({ timeout: 10_000 });
+  const settings = await link.page('settings');
+  await settings.getByRole('heading', { name: 'Say it, see it, approve it' }).waitFor();
 
-  const renderer = await page.evaluate(() => ({
+  const renderer = await settings.evaluate(() => ({
     node: typeof globalThis.require !== 'undefined' || typeof globalThis.process !== 'undefined',
-    api: Object.keys(globalThis.link ?? {}),
-    csp:
-      globalThis.document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content ??
-      '',
+    api: Object.keys(globalThis.link).sort(),
+    csp: globalThis.document.querySelector('meta[http-equiv]')?.content ?? '',
   }));
-  assert.equal(renderer.node, false, 'Node must not be reachable from the renderer');
-  assert.deepEqual(renderer.api, ['apiVersion']);
+  assert.equal(renderer.node, false, 'Node must not be reachable from a window');
+  assert.deepEqual(renderer.api, ['on', 'request']);
   assert.match(renderer.csp, /default-src 'none'/);
-  assert.doesNotMatch(renderer.csp, /unsafe-eval|script-src[^;]*unsafe-inline/);
+  assert.doesNotMatch(renderer.csp, /unsafe/);
 
-  const userData = await app.evaluate(({ app: main }) => main.getPath('userData'));
-  assert.equal(userData, profile);
+  // A window may only make the requests that belong to it.
+  const refused = await settings.evaluate(() =>
+    globalThis.link.request('task:decide', { id: 1, decision: 'approve' }).then(
+      () => 'allowed',
+      (error) => error.message,
+    ),
+  );
+  assert.match(refused, /cannot do that/);
+  await shot(settings, 'onboarding-1');
 
-  mkdirSync('artifacts', { recursive: true });
-  await page.screenshot({ path: 'artifacts/smoke.png' });
-  assert.deepEqual(problems, []);
-  console.log('Smoke test passed. Screenshot: artifacts/smoke.png');
+  const next = settings.getByRole('button', { name: 'Continue' });
+  await next.click();
+  if (await settings.getByRole('heading', { name: 'Give Link access' }).isVisible()) {
+    await next.click();
+  }
+  await settings.getByRole('heading', { name: 'Connect your OpenAI account' }).waitFor();
+  const keyInput = settings.getByLabel('Your OpenAI key', { exact: true });
+  await keyInput.fill('wrong-key-0000');
+  await settings.getByRole('button', { name: 'Check and save' }).click();
+  await settings.getByText('OpenAI did not accept this key').waitFor();
+  await shot(settings, 'onboarding-2');
+
+  await keyInput.fill(TEST_KEY);
+  await settings.getByRole('button', { name: 'Check and save' }).click();
+  await settings.getByText('Key checked and saved.').waitFor();
+  const stored = join(link.profile, 'openai-key.bin');
+  assert.ok(existsSync(stored));
+  assert.ok(!readFileSync(stored).includes(TEST_KEY), 'The key must be encrypted on disk');
+  assert.ok(
+    !JSON.stringify(
+      await settings.evaluate(() => globalThis.link.request('settings:get')),
+    ).includes(TEST_KEY),
+  );
+
+  await next.click();
+  await settings.getByRole('heading', { name: 'Talk to Link' }).waitFor();
+  await shot(settings, 'onboarding-3');
+  await settings.getByRole('button', { name: 'Start using Link' }).click();
+
+  const pill = await link.page('pill');
+  await pill.getByPlaceholder('What should Link do?').waitFor();
+  await pill.getByRole('button', { name: 'Settings' }).click();
+  const reopened = await link.page('settings');
+  await reopened.getByRole('navigation').waitFor();
+  for (const name of ['Safety', 'Voice', 'Shortcuts', 'Appearance', 'History', 'OpenAI']) {
+    await reopened.getByRole('button', { name, exact: true }).click();
+    await reopened.getByRole('heading', { name, exact: true }).waitFor();
+    await shot(reopened, `settings-${name.toLowerCase()}`);
+  }
+  await shot(pill, 'pill-idle');
+
+  assert.deepEqual(link.problems, []);
+  console.log('Smoke test passed. Screenshots are in artifacts/.');
 } finally {
-  await app.close();
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  await link.close();
+  await openAi.close();
 }

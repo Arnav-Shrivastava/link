@@ -22,12 +22,16 @@ Electron, strict TypeScript, React, Vite (electron-vite), Tailwind, Framer Motio
 - `npm run setup`: install dependencies and Electron, enable the git hook
 - `npm run dev`: run with hot reload
 - `npm run check`: typecheck, lint and unit tests
+- `sh scripts/check-all.sh`: all of the above plus build and smoke test, side by side
+- `node tests/e2e/hotkey.mjs`: Windows only, presses the real hotkey
+- `npm run icons`: redraw icons from `build/mark.mjs`
 - `npm run build && npm run smoke`: build, launch the app, check its security settings
 
 ## Conventions
 
 - Validate every cross-process message and model action with zod. Reject bad input; never repair it.
 - Coordinates are physical pixels on the virtual desktop. Convert at the edges with tested pure functions.
+- A new window request goes in `REQUESTS` (`src/shared/ipc.ts`) with its allowed windows and exact input, and in the preload list.
 - Only `src/main/platform/` may check the operating system. Lint enforces this.
 - Check official docs before using an OpenAI parameter or model ID.
 - Tests use a mocked API. Never ask for a real key.
