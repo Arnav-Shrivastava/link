@@ -61,7 +61,7 @@ Found a way around one of these? See [SECURITY.md](SECURITY.md).
 - "Approve risky actions" relies on the names that apps give their buttons. A hostile page can use a misleading name.
 - Blocked apps are recognized by app name and window title, so an unusual title can be missed.
 - On-device speech recognition is English only and needs a 44 MB download, which Link asks about first.
-- Antivirus software may block Link, because it is new, unsigned, reads the screen and sends input. **Norton 360's auto-sandbox stopped the installed app from starting** on the development PC. If that happens and you trust Link, you can allow its folder, `%LOCALAPPDATA%\Programs\link-desktop`, in your antivirus.
+- Antivirus software may block Link, because it is new, unsigned, reads the screen and sends input. **On the development PC, which runs Norton 360, the installed app does not start.** Norton's log lists it as an auto-sandbox candidate, so Norton is the likely cause. If that happens and you trust Link, you can allow its folder, `%LOCALAPPDATA%\Programs\link-desktop`, in your antivirus.
 
 What has and has not been tested is listed in [docs/PROGRESS.md](docs/PROGRESS.md).
 

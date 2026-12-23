@@ -11,12 +11,12 @@
 - Milestone 5, safety: 54 attack tests, of which 48 got through at first. Closed: disguised and inflected button names, programs started from lists, Tab and control characters in typed text, Enter and Space on a focused button, unusual spellings of shortcuts, clicks inside unidentified areas, pages that become blocked during a screenshot, and typed text in the history.
 - Milestone 6, polish: every screen and state captured in light and dark with `node tests/e2e/gallery.mjs`, reviewed and improved twice.
 - Demos in real apps on this PC: opened Notepad and typed a sentence; scrolled a page in Edge by (synthetic) voice; followed guide mode in Windows Settings; drafted an email in a sample page and stopped at Send. The last two used prepared answers in place of the model.
-- Milestone 7, landing page: Lighthouse 13.9.1 on a local copy with Cloudflare's headers gave performance 98 on mobile and 100 on desktop, and 100 for accessibility, best practices and SEO on both.
+- Milestone 7, landing page: Lighthouse 13.9.1 on a local copy with Cloudflare's headers gave 100 for performance, accessibility, best practices and SEO, on mobile and desktop.
 - Milestone 8, release: Windows x64 installer and macOS universal DMG, built and started by the release workflow, with SHA-256 files. A fresh clone builds with the README's commands. On this PC the packaged app runs from the project folder, including speech recognition, and the installer needs no administrator rights.
 
 ## Known problems
 
-- Norton 360's auto-sandbox intercepts the installed `Link.exe` on this PC and its child processes never start, so **the installed app does not open here**. Norton's log names it, an identical file runs from the project folder, and the same source passed on GitHub's Windows machine. Allowing the install folder in Norton should fix it, but that has not been tried. A code-signing certificate is the lasting fix.
+- **The installed app does not open on this PC.** `Link.exe` starts, but its child processes hang. Norton 360 is the likely cause, not a proven one: its log lists each start as an auto-sandbox candidate, identical copies hang in three other folders but run from the project folder, and the same source passed on GitHub's Windows machine. Allowing the install folder in Norton may fix it, but that has not been tried. A code-signing certificate is the lasting fix.
 - Uninstalling was seen to finish only after a stuck Link process was ended.
 
 ## Next
