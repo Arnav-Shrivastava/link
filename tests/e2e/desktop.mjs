@@ -29,6 +29,8 @@ export async function openFixture() {
 /** Typing, approving and reading status, the way a person would. */
 export async function drive(link) {
   const pill = await link.page('pill');
+  // The first start of the helper can be slow, for example while antivirus software scans it.
+  pill.setDefaultTimeout(15_000);
   const input = pill.getByLabel('Your request');
   const status = () => pill.getByRole('status').innerText();
   return {

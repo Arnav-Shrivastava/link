@@ -6,7 +6,8 @@ const PACKAGES = [
   ...['react', 'react-dom', 'scheduler', 'framer-motion', 'motion-dom', 'motion-utils'],
   ...['zustand', 'zod', '@fontsource-variable/hanken-grotesk', 'sherpa-onnx-node'],
   ...['unpdf', 'ts-fsrs', '@modelcontextprotocol/client', '@modelcontextprotocol/core'],
-  ...['cross-spawn', 'eventsource', 'eventsource-parser', 'jose', 'pkce-challenge'],
+  ...['@opentelemetry/api', 'cross-spawn', 'eventsource-parser', 'isexe', 'path-key'],
+  ...['pkce-challenge', 'shebang-command', 'shebang-regex', 'which'],
 ];
 const parts = PACKAGES.map((name) => {
   const folder = join('node_modules', name);
@@ -20,5 +21,6 @@ const parts = PACKAGES.map((name) => {
   return `${name} ${version} (${license})\n\n${text}`;
 });
 const intro = `Link includes the software below. Electron and Chromium list theirs in LICENSES.chromium.html.
-The speech model is Moonshine Tiny by Useful Sensors (MIT). It is downloaded only if you ask for it.`;
+The speech model is Moonshine Tiny by Useful Sensors (MIT). It is downloaded only if you ask for it.
+unpdf contains PDF.js by Mozilla (Apache-2.0), and the MCP client contains Ajv (MIT).`;
 writeFileSync('out/THIRD_PARTY_NOTICES.txt', [intro, ...parts].join(`\n\n${'-'.repeat(72)}\n\n`));
