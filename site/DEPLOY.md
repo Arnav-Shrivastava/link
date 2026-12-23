@@ -23,7 +23,7 @@ Every push to `main` now updates the site. `site/public/_headers` sets the secur
 
 ## Check it
 
-- The page loads at the `pages.dev` address and the illustration plays.
+- The page loads at the `pages.dev` address and every picture shows.
 - **Download for Windows** opens the latest GitHub release.
 - In the browser's developer tools, the page response has a `content-security-policy` header.
 
