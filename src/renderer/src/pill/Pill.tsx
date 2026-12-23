@@ -28,7 +28,7 @@ const iconButton =
   'no-drag grid size-10 shrink-0 place-items-center rounded-full transition duration-150';
 
 export function Pill() {
-  const { task, listening, notice } = usePill();
+  const { task, listening, transcribing, notice } = usePill();
   const [text, setText] = useState('');
   const [guide, setGuide] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -70,7 +70,7 @@ export function Pill() {
     };
   }, []);
 
-  const status = STATUS[listening ? 'listening' : task.status];
+  const status = STATUS[listening ? 'listening' : transcribing ? 'transcribing' : task.status];
   const message = notice ?? task.message;
   const expanded = task.steps.length > 0 || !!task.approval || !!message;
 
@@ -80,7 +80,7 @@ export function Pill() {
       className="px-3 pt-2 pb-7"
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
-        void link.request(running ? 'task:stop' : 'pill:hide');
+        void link.request('task:escape');
       }}
     >
       <main className="panel-shadow overflow-hidden rounded-[26px] border border-line bg-surface">
@@ -107,6 +107,7 @@ export function Pill() {
           <input
             ref={input}
             autoFocus
+            onPointerDown={() => void link.request('pill:focus')}
             value={text}
             maxLength={2000}
             onChange={(event) => {

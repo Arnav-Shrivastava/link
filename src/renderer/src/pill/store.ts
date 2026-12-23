@@ -5,6 +5,7 @@ import { link } from '../ui/link';
 interface PillState {
   task: TaskView;
   listening: boolean;
+  transcribing: boolean;
   /** A problem with the microphone or a request, shown until the next command. */
   notice: string | null;
 }
@@ -12,6 +13,7 @@ interface PillState {
 export const usePill = create<PillState>(() => ({
   task: IDLE_TASK,
   listening: false,
+  transcribing: false,
   notice: null,
 }));
 

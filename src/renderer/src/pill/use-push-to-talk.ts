@@ -25,6 +25,7 @@ export function usePushToTalk(onText: (text: string) => void) {
         usePill.setState({ notice: 'Hold the button while you speak, then let go.' });
         return;
       }
+      usePill.setState({ transcribing: true });
       const result = await link.request('speech:transcribe', samples);
       if (!result.ok) usePill.setState({ notice: result.message });
       else if (result.text) handleText.current(result.text);
@@ -32,6 +33,8 @@ export function usePushToTalk(onText: (text: string) => void) {
     } catch {
       await current.microphone.stop().catch(() => undefined);
       usePill.setState({ notice: 'Link cannot use the microphone. Check your privacy settings.' });
+    } finally {
+      usePill.setState({ transcribing: false });
     }
   }, []);
 
@@ -39,10 +42,17 @@ export function usePushToTalk(onText: (text: string) => void) {
     if (session.current) return;
     const microphone = new Microphone();
     const ready = microphone.start(() => void release());
-    // Handled in release(); this only avoids an unhandled rejection until then.
-    ready.catch(() => undefined);
-    session.current = { microphone, ready };
-    usePill.setState({ listening: true, notice: null });
+    const current = { microphone, ready };
+    session.current = current;
+    usePill.setState({ notice: null });
+    // Say "Listening" only when it is true, so that the first word is not lost.
+    ready.then(
+      () => {
+        if (session.current === current) usePill.setState({ listening: true });
+      },
+      // release() reports the problem, and a failed microphone needs no key release to end.
+      () => void release(),
+    );
   }, [release]);
 
   // Any release ends listening, including letting go of the global talk hotkey.

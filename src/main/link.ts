@@ -1,13 +1,14 @@
 import { join } from 'node:path';
 import { app, globalShortcut, nativeTheme, safeStorage, session } from 'electron';
 import type { Outcome, SettingsView } from '../shared/ipc';
-import { IDLE_TASK, type TaskView } from '../shared/task';
 import { History } from './core/history';
 import { KeyVault } from './core/key-vault';
 import { checkKey } from './core/openai-key-check';
 import { errorText } from './core/redact';
 import { SettingsStore } from './core/settings-store';
-import { platformDefaults } from './platform';
+import { createAdapter, platformDefaults } from './platform';
+import { SpeechService } from './speech/service';
+import { TaskController } from './task/controller';
 import { bindHotkeys } from './ui/hotkeys';
 import { registerIpc } from './ui/ipc';
 import { servePages } from './ui/pages';
@@ -33,7 +34,6 @@ export async function startLink(): Promise<void> {
     decrypt: async (data) => (await safeStorage.decryptStringAsync(data)).result,
   });
   const windows = new Windows();
-  const task: TaskView = IDLE_TASK;
   let hotkeyProblem: string | null = null;
 
   const settingsView = (): SettingsView => ({
@@ -42,7 +42,7 @@ export async function startLink(): Promise<void> {
     hotkey: settings.current.hotkey ?? platformDefaults.hotkey,
     voiceHotkey: settings.current.voiceHotkey ?? platformDefaults.voiceHotkey,
     hotkeyProblem,
-    speech: { state: 'missing', progress: 0, sizeMb: 44, message: null },
+    speech: speech.view,
     appVersion: app.getVersion(),
   });
   const pushSettings = () => {
@@ -61,7 +61,26 @@ export async function startLink(): Promise<void> {
     else if (windows.get('pill')?.isFocused()) windows.get('pill')?.hide();
     else void windows.showPill(false);
   };
-  const later: Outcome = { ok: false, message: 'This arrives in a later milestone.' };
+  const speech = new SpeechService(
+    profile('speech'),
+    openAiBaseUrl(),
+    () => vault.read(),
+    pushSettings,
+  );
+  const adapter = createAdapter();
+  const tasks = new TaskController({
+    adapter,
+    screen: windows,
+    settings: () => settings.current,
+    macKeys: platformDefaults.macKeys,
+    addHistory: (entry) => {
+      history.add(entry);
+    },
+    onChange: (view) => {
+      windows.push('task', view, ['pill']);
+    },
+    runAgent: null,
+  });
 
   session.defaultSession.setPermissionCheckHandler(
     (contents, permission) =>
@@ -77,14 +96,19 @@ export async function startLink(): Promise<void> {
 
   servePages();
   registerIpc((id) => windows.roleOf(id), {
-    'task:submit': () => later,
-    'task:decide': () => later,
-    'task:stop': () => later,
-    'task:resume': () => later,
-    'task:next': () => later,
-    'task:get': () => task,
+    'task:submit': ({ text, guide }) => tasks.submit(text, guide),
+    'task:decide': ({ id, decision }) => tasks.decide(id, decision),
+    'task:stop': () => tasks.stop(),
+    'task:escape': () => tasks.escape(),
+    'task:resume': () => tasks.resume(),
+    'task:next': () => tasks.next(),
+    'task:get': () => tasks.view,
     'pill:height': (height) => {
       windows.setPillHeight(height);
+      return OK;
+    },
+    'pill:focus': () => {
+      windows.focusPill();
       return OK;
     },
     'pill:hide': () => {
@@ -95,7 +119,13 @@ export async function startLink(): Promise<void> {
       await windows.showSettings();
       return OK;
     },
-    'speech:transcribe': () => ({ ok: false, message: 'Speech arrives in the next milestone.' }),
+    'speech:transcribe': async (samples) => {
+      try {
+        return { ok: true, text: await speech.transcribe(samples, settings.current.speechEngine) };
+      } catch (error) {
+        return { ok: false, message: errorText(error) };
+      }
+    },
     'settings:get': settingsView,
     'settings:update': (patch) => {
       const previous = settings.current;
@@ -139,14 +169,19 @@ export async function startLink(): Promise<void> {
       history.clear();
       return OK;
     },
-    'speech:install': () => later,
-    'speech:remove': () => later,
-    'permissions:get': () => ({
-      accessibility: 'not_required',
-      screen_recording: 'not_required',
-      microphone: 'not_required',
-    }),
-    'permissions:open': () => later,
+    'speech:install': () => {
+      void speech.install();
+      return OK;
+    },
+    'speech:remove': () => {
+      speech.remove();
+      return OK;
+    },
+    'permissions:get': () => adapter.getPermissions(),
+    'permissions:open': async (permission) => {
+      await adapter.openPermissionSettings(permission);
+      return OK;
+    },
   });
 
   const tray = createTray({
@@ -164,6 +199,8 @@ export async function startLink(): Promise<void> {
   app.on('will-quit', () => {
     globalShortcut.unregisterAll();
     tray.destroy();
+    speech.dispose();
+    adapter.dispose();
   });
 
   applySettings();

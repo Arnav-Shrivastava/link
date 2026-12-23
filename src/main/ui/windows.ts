@@ -1,13 +1,14 @@
 import { join } from 'node:path';
 import { BrowserWindow, screen, type BrowserWindowConstructorOptions } from 'electron';
 import type { PushEvents, WindowRole } from '../../shared/ipc';
+import type { TaskScreen } from '../task/controller';
 import { pageUrl } from './pages';
 
 const PILL_WIDTH = 680;
 const PILL_HEIGHT = 84;
 
 /** Creates Link's windows and remembers which role each one has. */
-export class Windows {
+export class Windows implements TaskScreen {
   readonly #byRole = new Map<WindowRole, BrowserWindow>();
   readonly #loading = new Map<WindowRole, Promise<void>>();
   #quitting = false;
@@ -93,9 +94,49 @@ export class Windows {
       });
       pill.show();
     }
-    pill.focus();
+    this.focusPill();
     this.push('shown', { listen }, ['pill']);
   }
+
+  focusPill(): void {
+    const pill = this.get('pill');
+    if (!pill) return;
+    pill.setFocusable(true);
+    pill.setSkipTaskbar(true);
+    pill.focus();
+  }
+
+  hidePill(): void {
+    this.get('pill')?.hide();
+  }
+
+  setWorking(working: boolean): void {
+    const pill = this.get('pill');
+    if (!pill) return;
+    // Clicking Approve must not take focus from the app, or its open menus would close.
+    pill.setFocusable(!working);
+    pill.setSkipTaskbar(true);
+    pill.setAlwaysOnTop(true, 'pop-up-menu');
+    // Keeps Link's own windows out of the screenshots it takes.
+    pill.setContentProtection(working);
+  }
+
+  async passThrough<T>(work: () => Promise<T>): Promise<T> {
+    const pill = this.get('pill');
+    pill?.setIgnoreMouseEvents(true);
+    try {
+      return await work();
+    } finally {
+      pill?.setIgnoreMouseEvents(false);
+    }
+  }
+
+  // The overlay arrives with milestone 4.
+  pointAt(): Promise<void> {
+    return Promise.resolve();
+  }
+  highlight(): void {}
+  clear(): void {}
 
   setPillHeight(height: number): void {
     const pill = this.get('pill');

@@ -31,6 +31,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   }),
   z.strictObject({ type: z.literal('drag'), from: targetSchema, to: targetSchema }),
   z.strictObject({ type: z.literal('open_app'), name: z.string().min(1).max(200) }),
+  z.strictObject({ type: z.literal('switch_app'), name: z.string().min(1).max(200) }),
   z.strictObject({ type: z.literal('wait'), milliseconds: z.int().min(100).max(10_000) }),
   z.strictObject({ type: z.literal('point'), target: targetSchema, label }),
   z.strictObject({

@@ -21,10 +21,13 @@ export const REQUESTS = {
     input: z.strictObject({ id: z.int(), decision: z.enum(['approve', 'skip']) }),
   },
   'task:stop': { roles: ['pill'], input: nothing },
+  'task:escape': { roles: ['pill'], input: nothing },
   'task:resume': { roles: ['pill'], input: nothing },
   'task:next': { roles: ['pill'], input: nothing },
   'task:get': { roles: ['pill'], input: nothing },
   'pill:height': { roles: ['pill'], input: z.int().min(40).max(900) },
+  /** The pill does not take focus from other apps during a task until the user asks to type. */
+  'pill:focus': { roles: ['pill'], input: nothing },
   'pill:hide': { roles: ['pill'], input: nothing },
   'pill:settings': { roles: ['pill'], input: nothing },
   'speech:transcribe': {
@@ -78,10 +81,12 @@ export interface RequestOutput {
   'task:submit': Outcome;
   'task:decide': Outcome;
   'task:stop': Outcome;
+  'task:escape': Outcome;
   'task:resume': Outcome;
   'task:next': Outcome;
   'task:get': TaskView;
   'pill:height': Outcome;
+  'pill:focus': Outcome;
   'pill:hide': Outcome;
   'pill:settings': Outcome;
   'speech:transcribe': { ok: true; text: string } | { ok: false; message: string };

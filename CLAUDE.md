@@ -15,7 +15,9 @@ Electron, strict TypeScript, React, Vite (electron-vite), Tailwind, Framer Motio
 - `src/renderer/`: React UI
 - `src/shared/`: zod schemas and types used by every process
 - `tests/unit/`, `tests/e2e/smoke.mjs`
-- Planned: `native/windows/`, `native/macos/`, `site/`
+- `native/windows/`: C# helper, built to `native/dist/`
+- `tests/helper/`: drives the real helper against a real window
+- Planned: `native/macos/`, `site/`
 
 ## Commands
 
@@ -24,6 +26,8 @@ Electron, strict TypeScript, React, Vite (electron-vite), Tailwind, Framer Motio
 - `npm run check`: typecheck, lint and unit tests
 - `sh scripts/check-all.sh`: all of the above plus build and smoke test, side by side
 - `node tests/e2e/hotkey.mjs`: Windows only, presses the real hotkey
+- `npm run build:helper`: build the native helper (needs the .NET 10 SDK)
+- `npm run test:helper`, `node tests/e2e/fast-path.mjs`: Windows only, move the real mouse and keyboard; do not touch the PC. `LINK_TEST_MODEL` adds the voice test
 - `npm run icons`: redraw icons from `build/mark.mjs`
 - `npm run build && npm run smoke`: build, launch the app, check its security settings
 
@@ -39,7 +43,8 @@ Electron, strict TypeScript, React, Vite (electron-vite), Tailwind, Framer Motio
 
 ## Safety rules: never weaken these
 
-- All input goes through the safety gate. Nothing else calls adapter input methods.
+- All input goes through `Actor` (`src/main/task/actor.ts`), which asks `judge` (`src/main/safety/judge.ts`). Nothing else calls adapter input methods.
+- The helper repeats the critical refusals, and refuses all input unless it is watching for Esc.
 - Approve every action is the default. Unknown or ambiguous actions are risky.
 - Always confirm with a click: send, post, delete, pay, buy, publish, install, grant access, run terminal commands.
 - Never type into password fields. Never act on UAC prompts, elevated windows, secure input or system password prompts.

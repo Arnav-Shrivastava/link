@@ -7,6 +7,8 @@ export const uiElementSchema = z.strictObject({
   parentId: z.int().positive().nullable(),
   role: z.string().max(100),
   name: z.string().max(500),
+  /** Field text, or on/off for a switch. Always null for password fields. */
+  value: z.string().max(500).nullable(),
   bounds: rectSchema,
   enabled: z.boolean(),
   focused: z.boolean(),

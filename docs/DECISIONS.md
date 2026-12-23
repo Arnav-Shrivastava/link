@@ -23,3 +23,19 @@
 ## 006: Playwright only launches our own app
 
 2026-12-23. `playwright-core` drives the smoke test and screenshots. It is a development dependency and no browser is downloaded.
+
+## 007: A direct, safe command counts as its own approval
+
+2026-12-23. In the default mode the model's actions all need approval. When the user types or says "scroll down", they have already named the exact action, so Link runs it if the judge rates it safe. Anything unclear or critical still shows a card, including "press enter".
+
+## 008: The helper latches after an interruption
+
+2026-12-23. Hooks in the helper catch Esc and mouse movement, and the helper then refuses input until it is armed again. A stop therefore cannot lose a race with an action already on its way.
+
+## 009: Mouse movement pauses only while Link may act on its own
+
+2026-12-23. The user needs the mouse to click Approve, so it does not pause a task that is waiting for them or, in the approve-everything mode, one that is only thinking.
+
+## 010: Moonshine Tiny through sherpa-onnx
+
+2026-12-23. MIT licensed, 44 MB, and about 20 ms for a short command here. Files are pinned to a revision and checked by SHA-256.

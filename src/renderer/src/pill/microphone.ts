@@ -8,19 +8,29 @@ export class Microphone {
   #context: AudioContext | null = null;
   #timer: ReturnType<typeof setTimeout> | undefined;
 
+  /** Resolves when sound is really arriving, which can take a moment after opening the device. */
   async start(onLimit: () => void): Promise<void> {
     this.#chunks = [];
     this.#stream = await navigator.mediaDevices.getUserMedia({
-      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+      audio: {
+        channelCount: 1,
+        echoCancellation: false,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
     });
     this.#context = new AudioContext({ sampleRate: SAMPLE_RATE });
     await this.#context.audioWorklet.addModule('/pcm-worklet.js');
     const capture = new AudioWorkletNode(this.#context, 'pcm-capture');
-    capture.port.onmessage = (event: MessageEvent<Float32Array>) => {
-      this.#chunks.push(event.data);
-    };
+    const live = new Promise<void>((resolve) => {
+      capture.port.onmessage = (event: MessageEvent<Float32Array>) => {
+        this.#chunks.push(event.data);
+        resolve();
+      };
+    });
     this.#context.createMediaStreamSource(this.#stream).connect(capture);
     this.#timer = setTimeout(onLimit, MAX_SECONDS * 1000);
+    await live;
   }
 
   async stop(): Promise<Float32Array<ArrayBuffer>> {
