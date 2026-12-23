@@ -12,10 +12,18 @@
 - Milestone 6, polish: every screen and state captured in light and dark with `node tests/e2e/gallery.mjs`, reviewed and improved twice.
 - Demos in real apps on this PC: opened Notepad and typed a sentence; scrolled a page in Edge by (synthetic) voice; followed guide mode in Windows Settings; drafted an email in a sample page and stopped at Send. The last two used prepared answers in place of the model.
 - Milestone 7, landing page: Lighthouse 13.9.1 on a local copy with Cloudflare's headers gave performance 98 on mobile and 100 on desktop, and 100 for accessibility, best practices and SEO on both.
+- Milestone 8, release: Windows x64 installer and macOS universal DMG, built and started by the release workflow, with SHA-256 files. A fresh clone builds with the README's commands. On this PC the packaged app runs from the project folder, including speech recognition, and the installer needs no administrator rights.
+
+## Known problems
+
+- Norton 360's auto-sandbox intercepts the installed `Link.exe` on this PC and its child processes never start, so **the installed app does not open here**. Norton's log names it, an identical file runs from the project folder, and the same source passed on GitHub's Windows machine. Allowing the install folder in Norton should fix it, but that has not been tried. A code-signing certificate is the lasting fix.
+- Uninstalling was seen to finish only after a stuck Link process was ended.
 
 ## Next
 
-1. Milestone 8: installers and release.
+1. Enter a real OpenAI key and try bigger requests.
+2. Try the DMG on a real Mac.
+3. Consider a code-signing certificate for Windows and an Apple Developer account.
 
 ## Not verified
 
@@ -23,6 +31,8 @@
 - OpenAI transcription against the real API.
 - The agent loop against the real OpenAI API.
 - macOS beyond compiling, the protocol and refusals: no click, typing, screenshot or screen reading has been run on a Mac. There is no Mac to test on.
+- The installed app with Norton set to allow it.
+- Windows 10, and Windows on ARM.
 - Tray menu clicks and rebinding a hotkey by hand.
 - `npm run dev` hot reload.
 

@@ -47,3 +47,7 @@
 ## 012: "Approve risky actions" trusts names that apps give their buttons
 
 2026-12-23. The judge reads the live name and role of an item, never the model's explanation. A hostile page can still call a dangerous link "Read more". That is why approving every action is the default, and why the README says so.
+
+## 013: Installers are not signed with a certificate
+
+2026-12-23. There is no certificate yet. The Mac app has an ad-hoc signature, because Apple silicon does not run code without one. SmartScreen, Gatekeeper and some antivirus tools will object, and the README says so.
