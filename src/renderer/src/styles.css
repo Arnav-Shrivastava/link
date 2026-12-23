@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-surface: #10161f;
+  --color-text: #f5f0e8;
+  --color-muted: #a9b0ba;
+  --color-accent: #2fc4b2;
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-text);
+}

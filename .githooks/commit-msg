@@ -1,0 +1,13 @@
+#!/bin/sh
+# Rejects AI attribution lines. Enable with: git config core.hooksPath .githooks
+if grep -v '^#' "$1" | grep -Eiq \
+  -e '^[[:space:]]*co-authored-by:' \
+  -e '^[[:space:]]*claude-session:' \
+  -e 'generated (with|by) .*claude' \
+  -e 'noreply@anthropic\.com' \
+  -e 'claude\.ai/code' \
+  -e 'claude\.com/claude-code'
+then
+  echo 'commit-msg: remove attribution lines (Co-Authored-By, Claude-Session, Generated with ...).' >&2
+  exit 1
+fi

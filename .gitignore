@@ -1,0 +1,23 @@
+# Local-only files
+LINK_BUILD_PROMPT.md
+.claude/settings.local.json
+.env*
+!.env.example
+
+# Build output
+node_modules/
+out/
+dist/
+release/
+coverage/
+bin/
+obj/
+.build/
+*.tsbuildinfo
+
+# Local data
+artifacts/
+models/
+*.log
+.DS_Store
+Thumbs.db
