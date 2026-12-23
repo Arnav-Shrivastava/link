@@ -105,6 +105,7 @@ export function fakeScreen(): TaskScreen & { hidden: number } {
     passThrough: <T>(work: () => Promise<T>) => work(),
     pointAt: () => Promise.resolve(),
     highlight: () => undefined,
+    annotate: () => Promise.resolve(),
     clear: () => undefined,
     setWorking: () => undefined,
     hidePill: () => {

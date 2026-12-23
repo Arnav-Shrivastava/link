@@ -4,6 +4,10 @@ import type { Outcome, SettingsView } from '../shared/ipc';
 import { History } from './core/history';
 import { KeyVault } from './core/key-vault';
 import { checkKey } from './core/openai-key-check';
+import { createAgent } from './agent/loop';
+import { createModelClient } from './agent/client';
+import { prepareImage } from './agent/images';
+import { estimateCost } from './core/prices';
 import { errorText } from './core/redact';
 import { SettingsStore } from './core/settings-store';
 import { createAdapter, platformDefaults } from './platform';
@@ -68,6 +72,9 @@ export async function startLink(): Promise<void> {
     pushSettings,
   );
   const adapter = createAdapter();
+  const priceFile = app.isPackaged
+    ? join(process.resourcesPath, 'config', 'prices.json')
+    : join(app.getAppPath(), 'config', 'prices.json');
   const tasks = new TaskController({
     adapter,
     screen: windows,
@@ -79,7 +86,12 @@ export async function startLink(): Promise<void> {
     onChange: (view) => {
       windows.push('task', view, ['pill']);
     },
-    runAgent: null,
+    runAgent: createAgent({
+      adapter,
+      askModel: createModelClient(openAiBaseUrl(), () => vault.read()),
+      prepareImage,
+      estimateCost: (model, usage) => estimateCost(priceFile, model, usage),
+    }),
   });
 
   session.defaultSession.setPermissionCheckHandler(

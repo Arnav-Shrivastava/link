@@ -63,6 +63,20 @@ export class Session {
     return paused;
   }
 
+  /** A pause that ends at once when the task is stopped. */
+  async sleep(ms: number): Promise<void> {
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      await this.#untilStopped(
+        new Promise<void>((resolve) => {
+          timer = setTimeout(resolve, ms);
+        }),
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   /** Waits for the user. Only one thing can be waited for at a time. */
   async waitFor(kind: 'approval' | 'answer' | 'next', also?: Promise<string>): Promise<string> {
     const reply = new Promise<string>((resolve) => {
@@ -83,6 +97,10 @@ export class Session {
 
   add(instruction: string): void {
     this.#additions.push(instruction);
+  }
+
+  hasAdditions(): boolean {
+    return this.#additions.length > 0;
   }
 
   takeAdditions(): string[] {

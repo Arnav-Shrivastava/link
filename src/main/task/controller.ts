@@ -17,9 +17,13 @@ import { Actor, type ActContext, type ActorScreen, type ActOutcome } from './act
 import { ICONS } from './describe';
 import { Session, Stopped } from './session';
 
+export type MarkAction = Extract<Action, { type: 'point' | 'annotate' }>;
+
 export interface TaskScreen extends ActorScreen {
   /** Highlights the target of an approval. */
   highlight(bounds: Rect, critical: boolean): void;
+  /** Points at something for the user, with a label. */
+  annotate(action: MarkAction, bounds: Rect): Promise<void>;
   clear(): void;
   /** While working, the pill must not take focus from the app that Link is using. */
   setWorking(working: boolean): void;
@@ -37,6 +41,10 @@ export interface AgentTask {
   setStatus: (status: TaskStatus, message?: string | null) => void;
   addStep: (icon: StepIcon, text: string) => (state: StepView['state'], text?: string) => void;
   setUsage: (usage: TaskView['usage']) => void;
+  show: (action: MarkAction, bounds: Rect) => Promise<void>;
+  clearMarks: () => void;
+  /** Guide mode: waits for "Next step", or for the screen to change. */
+  waitForUser: (change: () => Promise<string>) => Promise<string>;
 }
 
 export interface ControllerOptions {
@@ -241,6 +249,21 @@ export class TaskController {
       addStep: (icon, text) => this.#addStep(icon, text),
       setUsage: (usage) => {
         this.#set({ usage });
+      },
+      show: (action, bounds) => {
+        session.actions.push(`Showed: ${action.label}`);
+        return this.options.screen.annotate(action, bounds);
+      },
+      clearMarks: () => {
+        this.options.screen.clear();
+      },
+      waitForUser: async (change) => {
+        this.#set({ status: 'guiding', message: null });
+        // Start waiting first, so that the watcher can see when the wait is over.
+        const waiting = session.waitFor('next', Promise.resolve().then(change));
+        const how = await waiting;
+        this.#set({ status: 'thinking' });
+        return how === 'next' ? 'The user says they did it.' : how;
       },
     };
   }

@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'ci/**']
   pull_request:
 
 permissions:
@@ -33,9 +33,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - if: runner.os == 'Windows'
-        run: npm run build:helper
-      - if: runner.os == 'Windows'
-        run: npm run test:helper
+      - run: npm run build:helper
+      - run: npm run test:helper
       - run: npm run build
       - run: npm run smoke

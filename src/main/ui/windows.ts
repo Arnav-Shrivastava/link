@@ -135,6 +135,9 @@ export class Windows implements TaskScreen {
   pointAt(): Promise<void> {
     return Promise.resolve();
   }
+  annotate(): Promise<void> {
+    return Promise.resolve();
+  }
   highlight(): void {}
   clear(): void {}
 
