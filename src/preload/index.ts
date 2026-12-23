@@ -20,14 +20,18 @@ const REQUEST_NAMES = new Set([
   'settings:finish',
   'key:save',
   'key:delete',
-  'history:get',
-  'history:clear',
+  'activity:get',
+  'activity:clear',
+  'assistant:get',
+  'chat:send',
+  'chat:clear',
+  'source:open',
   'speech:install',
   'speech:remove',
   'permissions:get',
   'permissions:open',
 ]);
-const EVENT_NAMES = new Set(['task', 'settings', 'overlay', 'shown']);
+const EVENT_NAMES = new Set(['task', 'settings', 'overlay', 'shown', 'assistant', 'page']);
 
 contextBridge.exposeInMainWorld('link', {
   request(name: string, input?: unknown): Promise<unknown> {

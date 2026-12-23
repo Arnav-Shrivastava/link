@@ -4,6 +4,7 @@ import { isRunning, type TaskStatus } from '../../../shared/task';
 import { Button } from '../ui/button';
 import { Icon } from '../ui/icons';
 import { link } from '../ui/link';
+import { Sources } from '../ui/sources';
 import { Approval } from './Approval';
 import { usePill } from './store';
 import { Timeline } from './Timeline';
@@ -36,17 +37,17 @@ export function Pill() {
   const running = isRunning(task.status);
 
   const submit = useCallback(
-    async (value: string) => {
+    async (value: string, spoken: boolean) => {
       const trimmed = value.trim();
       if (!trimmed) return;
       usePill.setState({ notice: null });
-      const result = await link.request('task:submit', { text: trimmed, guide });
+      const result = await link.request('task:submit', { text: trimmed, guide, spoken });
       if (result.ok) setText('');
       else usePill.setState({ notice: result.message });
     },
     [guide],
   );
-  const { press } = usePushToTalk((spoken) => void submit(spoken));
+  const { press } = usePushToTalk((words) => void submit(words, true));
 
   useEffect(
     () =>
@@ -93,7 +94,7 @@ export function Pill() {
           className="drag flex h-[52px] items-center gap-2 pr-1.5 pl-1.5"
           onSubmit={(event) => {
             event.preventDefault();
-            void submit(text);
+            void submit(text, false);
           }}
         >
           <button
@@ -199,11 +200,12 @@ export function Pill() {
               {message && !task.approval && (
                 <p
                   aria-live="polite"
-                  className={`leading-relaxed break-words select-text ${task.status === 'asking' ? 'text-base font-semibold' : 'text-sm'} ${notice || task.status === 'error' ? 'text-danger' : 'text-text'}`}
+                  className={`max-h-72 overflow-y-auto leading-relaxed break-words whitespace-pre-wrap select-text ${task.status === 'asking' ? 'text-base font-semibold' : 'text-sm'} ${notice || task.status === 'error' ? 'text-danger' : 'text-text'}`}
                 >
                   {message}
                 </p>
               )}
+              {!notice && <Sources sources={task.sources} />}
               {(task.status === 'paused' || task.status === 'guiding' || task.usage) && (
                 <div className="flex items-center gap-2">
                   {task.usage && (

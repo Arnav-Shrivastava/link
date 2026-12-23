@@ -1,4 +1,5 @@
-// A stand-in for the OpenAI API. Tests queue replies; no request leaves this computer.
+// A stand-in for the OpenAI API. Tests queue replies: a screen step, `{ say }` for an answer, or
+// `{ call, input }` for a tool. no request leaves this computer.
 import { createServer } from 'node:http';
 
 export const TEST_KEY = 'test-key-not-real-0001';
@@ -28,14 +29,16 @@ export async function startMockOpenAi() {
         send(200, {
           id: `resp_${requests.length}`,
           status: 'completed',
-          output: [
-            {
-              type: 'function_call',
-              id: 'fc_1',
-              call_id: 'call_1',
-              name: 'next_step',
-              arguments: JSON.stringify(step),
-            },
+          output: step.output ?? [
+            step.say
+              ? { type: 'message', content: [{ type: 'output_text', text: step.say }] }
+              : {
+                  type: 'function_call',
+                  id: 'fc_1',
+                  call_id: `call_${requests.length}`,
+                  name: step.call ?? 'next_step',
+                  arguments: JSON.stringify(step.call ? step.input : step),
+                },
           ],
           usage: {
             input_tokens: 1000,

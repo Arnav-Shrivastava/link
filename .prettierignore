@@ -5,3 +5,4 @@ artifacts
 package-lock.json
 LINK_BUILD_PROMPT.md
 *.config.ts.*.mjs
+LINK_ASSISTANT_ONESHOT.md

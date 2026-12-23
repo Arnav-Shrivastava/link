@@ -67,12 +67,28 @@ try {
   await pill.getByRole('button', { name: 'Settings' }).click();
   const reopened = await link.page('settings');
   await reopened.getByRole('navigation').waitFor();
-  for (const name of ['Safety', 'Voice', 'Shortcuts', 'Appearance', 'History', 'OpenAI']) {
+  for (const name of ['Safety', 'Voice', 'Shortcuts', 'Appearance', 'OpenAI']) {
     await reopened.getByRole('button', { name, exact: true }).click();
     await reopened.getByRole('heading', { name, exact: true }).waitFor();
     await shot(reopened, `settings-${name.toLowerCase()}`);
   }
   await shot(pill, 'pill-idle');
+
+  // A question from the chat page goes through the router to the model and back.
+  const nav = reopened.getByRole('navigation', { name: 'Main' });
+  openAi.replies.push({ say: 'Paris is the capital of France.' });
+  await nav.getByRole('button', { name: 'Chat' }).click();
+  await reopened.getByLabel('Message', { exact: true }).fill('What is the capital of France?');
+  await reopened.getByLabel('Message', { exact: true }).press('Enter');
+  await reopened.getByText('Paris is the capital of France.').waitFor();
+  await shot(reopened, 'chat');
+  assert.equal(openAi.requests.at(-1).store, false);
+  await nav.getByRole('button', { name: 'Activity' }).click();
+  await reopened.getByText('What is the capital of France?').waitFor();
+  assert.ok(
+    !readFileSync(join(link.profile, 'link.db')).includes('capital of France'),
+    'Saved data must be encrypted on disk',
+  );
 
   assert.deepEqual(link.problems, []);
   console.log('Smoke test passed. Screenshots are in artifacts/.');

@@ -1,13 +1,14 @@
 import { join } from 'node:path';
-import { app, globalShortcut, nativeTheme, safeStorage, session } from 'electron';
+import { app, globalShortcut, nativeTheme, safeStorage, session, shell } from 'electron';
 import type { Outcome, SettingsView } from '../shared/ipc';
-import { History } from './core/history';
-import { KeyVault } from './core/key-vault';
+import { KeyVault, type Encryption } from './core/key-vault';
 import { checkKey } from './core/openai-key-check';
 import { createAgent } from './agent/loop';
+import { createServices } from './assistant/services';
 import { createModelClient } from './agent/client';
 import { prepareImage } from './agent/images';
-import { estimateCost } from './core/prices';
+import { createResponder } from './core/openai';
+import { chargeFor, estimateCost, transcriptionCharge, type TokenUsage } from './core/prices';
 import { errorText } from './core/redact';
 import { SettingsStore } from './core/settings-store';
 import { createAdapter, platformDefaults } from './platform';
@@ -30,13 +31,13 @@ function openAiBaseUrl(): string {
 export async function startLink(): Promise<void> {
   const profile = (name: string) => join(app.getPath('userData'), name);
   const settings = new SettingsStore(profile('settings.json'));
-  const history = new History(profile('history.json'));
   const encryptionReady = await safeStorage.isAsyncEncryptionAvailable();
-  const vault = new KeyVault(profile('openai-key.bin'), {
+  const encryption: Encryption = {
     isAvailable: () => encryptionReady,
     encrypt: (text) => safeStorage.encryptStringAsync(text),
     decrypt: async (data) => (await safeStorage.decryptStringAsync(data)).result,
-  });
+  };
+  const vault = new KeyVault(profile('openai-key.bin'), encryption);
   const windows = new Windows();
   let hotkeyProblem: string | null = null;
 
@@ -61,36 +62,63 @@ export async function startLink(): Promise<void> {
     ]);
   };
   const togglePill = () => {
-    if (!settings.current.onboarded) void windows.showSettings();
+    if (!settings.current.onboarded) void windows.showMain('Home');
     else if (windows.get('pill')?.isFocused()) windows.get('pill')?.hide();
     else void windows.showPill(false);
   };
+  const adapter = createAdapter();
+  const priceFile = app.isPackaged
+    ? join(process.resourcesPath, 'config', 'prices.json')
+    : join(app.getAppPath(), 'config', 'prices.json');
+  const services = await createServices({
+    folder: app.getPath('userData'),
+    encryption,
+    settings: () => settings.current,
+    onChange: (view) => {
+      windows.push('assistant', view, ['settings']);
+    },
+  });
   const speech = new SpeechService(
     profile('speech'),
     openAiBaseUrl(),
     () => vault.read(),
     pushSettings,
+    {
+      check: () => {
+        services.spend.check();
+      },
+      addSeconds: (seconds) => {
+        services.spend.add(transcriptionCharge(priceFile, seconds));
+      },
+    },
   );
-  const adapter = createAdapter();
-  const priceFile = app.isPackaged
-    ? join(process.resourcesPath, 'config', 'prices.json')
-    : join(app.getAppPath(), 'config', 'prices.json');
+  const respond = createResponder(openAiBaseUrl(), () => vault.read(), {
+    check: () => {
+      services.spend.check();
+    },
+    add: (model, usage, searches) => {
+      services.spend.add(chargeFor(priceFile, model, usage, searches));
+    },
+  });
+  const cost = (model: string, usage: TokenUsage) => estimateCost(priceFile, model, usage);
   const tasks = new TaskController({
     adapter,
     screen: windows,
     settings: () => settings.current,
     macKeys: platformDefaults.macKeys,
-    addHistory: (entry) => {
-      history.add(entry);
-    },
+    addHistory: services.addHistory,
     onChange: (view) => {
-      windows.push('task', view, ['pill']);
+      windows.push('task', view, ['pill', 'settings']);
     },
-    runAgent: createAgent({
-      adapter,
-      askModel: createModelClient(openAiBaseUrl(), () => vault.read()),
-      prepareImage,
-      estimateCost: (model, usage) => estimateCost(priceFile, model, usage),
+    runAgent: services.createRouter({
+      respond,
+      estimateCost: cost,
+      useScreen: createAgent({
+        adapter,
+        askModel: createModelClient(respond),
+        prepareImage,
+        estimateCost: cost,
+      }),
     }),
   });
 
@@ -108,7 +136,7 @@ export async function startLink(): Promise<void> {
 
   servePages();
   registerIpc((id) => windows.roleOf(id), {
-    'task:submit': ({ text, guide }) => tasks.submit(text, guide),
+    'task:submit': ({ text, guide, spoken }) => tasks.submit(text, guide, spoken),
     'task:decide': ({ id, decision }) => tasks.decide(id, decision),
     'task:stop': () => tasks.stop(),
     'task:escape': () => tasks.escape(),
@@ -128,7 +156,7 @@ export async function startLink(): Promise<void> {
       return OK;
     },
     'pill:settings': async () => {
-      await windows.showSettings();
+      await windows.showMain('Settings');
       return OK;
     },
     'speech:transcribe': async (samples) => {
@@ -143,6 +171,9 @@ export async function startLink(): Promise<void> {
       const previous = settings.current;
       settings.update(patch);
       applySettings();
+      services.settingsChanged();
+      if (settings.current.paused) tasks.stop();
+      tray.setPaused(settings.current.paused);
       let outcome = OK;
       if (hotkeyProblem && (patch.hotkey !== undefined || patch.voiceHotkey !== undefined)) {
         // Keep the shortcut that worked rather than leaving the user without one.
@@ -176,9 +207,21 @@ export async function startLink(): Promise<void> {
       pushSettings();
       return OK;
     },
-    'history:get': () => history.list(),
-    'history:clear': () => {
-      history.clear();
+    ...services.handlers,
+    'chat:send': async (text) => {
+      // The pill shows progress and is the only place to approve anything.
+      await windows.showPill(false);
+      return tasks.submit(text, false);
+    },
+    'source:open': async (url) => {
+      const cited = [
+        ...tasks.view.sources,
+        ...services.conversation.turns.flatMap((t) => t.sources),
+      ];
+      if (!/^https?:\/\//i.test(url) || !cited.some((source) => source.url === url)) {
+        return { ok: false, message: 'Link can only open pages that its answers cite.' };
+      }
+      await shell.openExternal(url);
       return OK;
     },
     'speech:install': () => {
@@ -198,10 +241,19 @@ export async function startLink(): Promise<void> {
 
   const tray = createTray({
     open: () =>
-      void (settings.current.onboarded ? windows.showPill(false) : windows.showSettings()),
-    settings: () => void windows.showSettings(),
+      void (settings.current.onboarded ? windows.showPill(false) : windows.showMain('Home')),
+    home: () => void windows.showMain('Home'),
+    settings: () => void windows.showMain('Settings'),
+    pause: (paused) => {
+      settings.update({ paused });
+      if (paused) tasks.stop();
+      tray.setPaused(paused);
+      services.settingsChanged();
+      pushSettings();
+    },
     templateIcon: platformDefaults.templateTrayIcon,
   });
+  tray.setPaused(settings.current.paused);
   app.on('second-instance', togglePill);
   // Link lives in the tray, so closing its windows does not quit it.
   app.on('window-all-closed', () => undefined);
@@ -213,10 +265,11 @@ export async function startLink(): Promise<void> {
     tray.destroy();
     speech.dispose();
     adapter.dispose();
+    services.dispose();
   });
 
   applySettings();
   windows.createPill();
   if (settings.current.onboarded) await windows.showPill(false);
-  else await windows.showSettings();
+  else await windows.showMain('Home');
 }

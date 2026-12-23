@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { BrowserWindow, screen, type BrowserWindowConstructorOptions } from 'electron';
+import type { Page } from '../../shared/assistant';
 import type { PushEvents, WindowRole } from '../../shared/ipc';
 import type { Rect } from '../../shared/geometry';
 import type { MarkAction, TaskScreen } from '../task/controller';
@@ -185,17 +186,18 @@ export class Windows implements TaskScreen {
     pill.setBounds({ x, y, width: PILL_WIDTH, height: Math.min(height, workArea.height - 24) });
   }
 
-  async showSettings(): Promise<void> {
+  async showMain(page: Page): Promise<void> {
     const window =
       this.get('settings') ??
       this.#create('settings', {
-        width: 880,
-        height: 680,
-        minWidth: 640,
+        width: 1000,
+        height: 720,
+        minWidth: 720,
         minHeight: 520,
         backgroundColor: '#10161f',
       });
     await this.#loading.get('settings');
+    this.push('page', page, ['settings']);
     if (window.isMinimized()) window.restore();
     window.show();
     window.focus();

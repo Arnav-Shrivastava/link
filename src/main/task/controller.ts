@@ -1,5 +1,5 @@
 import type { Action } from '../../shared/actions';
-import type { HistoryEntry, Outcome } from '../../shared/ipc';
+import type { Outcome } from '../../shared/ipc';
 import type { Settings } from '../../shared/settings';
 import {
   IDLE_TASK,
@@ -8,12 +8,19 @@ import {
   type StepView,
   type TaskStatus,
   type TaskView,
+  type Source,
 } from '../../shared/task';
 import type { Rect } from '../../shared/geometry';
 import { errorText } from '../core/redact';
 import { asksForGuide, parseCommand } from '../fast-path/parse';
 import type { PlatformAdapter } from '../platform/adapter';
-import { Actor, type ActContext, type ActorScreen, type ActOutcome } from './actor';
+import {
+  Actor,
+  type ActContext,
+  type ActorScreen,
+  type ActOutcome,
+  type ApprovalRequest,
+} from './actor';
 import { ICONS } from './describe';
 import { Session, Stopped } from './session';
 
@@ -36,8 +43,15 @@ export type RunAgent = (task: AgentTask) => Promise<string>;
 export interface AgentTask {
   session: Session;
   settings: Settings;
+  /** The user asked to be shown how, rather than having chosen "Guide only" in Settings. */
+  guideRequested: boolean;
   act: (action: Action, window: ActContext['window'], snapshotId: string) => Promise<ActOutcome>;
+  /** An action that the user named themselves, judged as a direct command. */
+  actDirect: (action: Action) => Promise<ActOutcome>;
   ask: (question: string) => Promise<string>;
+  /** Shows the approval card and waits for a click. */
+  confirm: (request: ApprovalRequest) => Promise<'approve' | 'skip'>;
+  setSources: (sources: Source[]) => void;
   setStatus: (status: TaskStatus, message?: string | null) => void;
   addStep: (icon: StepIcon, text: string) => (state: StepView['state'], text?: string) => void;
   setUsage: (usage: TaskView['usage']) => void;
@@ -45,6 +59,13 @@ export interface AgentTask {
   clearMarks: () => void;
   /** Guide mode: waits for "Next step", or for the screen to change. */
   waitForUser: (change: () => Promise<string>) => Promise<string>;
+}
+
+export interface HistoryEntry {
+  at: string;
+  goal: string;
+  outcome: string;
+  actions: string[];
 }
 
 export interface ControllerOptions {
@@ -55,6 +76,10 @@ export interface ControllerOptions {
   addHistory: (entry: HistoryEntry) => void;
   onChange: (view: TaskView) => void;
   runAgent: RunAgent | null;
+  /** Finds a request that Link can carry out without the model, such as "timer 5 minutes". */
+  localCommand?: (text: string) => RunAgent | null;
+  /** The user pressed Esc, whether or not a task was running. */
+  onEscape?: () => void;
 }
 
 const OK: Outcome = { ok: true };
@@ -65,6 +90,7 @@ export class TaskController {
   #view: TaskView = IDLE_TASK;
   #session: Session | null = null;
   #nextId = 1;
+  #guideRequested = false;
   #lastEscape = 0;
   #stoppedAt = 0;
   readonly #actor: Actor;
@@ -81,17 +107,23 @@ export class TaskController {
     return this.#view;
   }
 
-  submit(text: string, wantsGuide: boolean): Outcome {
+  submit(text: string, wantsGuide: boolean, spoken = false): Outcome {
     const command = parseCommand(text, this.options.macKeys);
     if (this.#session) return this.#redirect(this.#session, text, command);
     if (command?.kind === 'control') return OK;
 
     const settings = this.options.settings();
-    const guide = wantsGuide || settings.mode === 'guide_only' || asksForGuide(text);
+    if (settings.paused) {
+      return { ok: false, message: 'Link is paused. Resume it from the tray.' };
+    }
+    const requested = wantsGuide || asksForGuide(text);
+    const guide = requested || settings.mode === 'guide_only';
     const session = new Session(text, guide);
     this.#session = session;
-    this.#set({ ...IDLE_TASK, status: 'thinking', goal: text, guide });
-    void this.#run(session, settings, guide ? null : (command?.action ?? null));
+    this.#set({ ...IDLE_TASK, status: 'thinking', goal: text, guide, spoken });
+    this.#guideRequested = requested;
+    const local = requested ? null : (this.options.localCommand?.(text) ?? null);
+    void this.#run(session, settings, guide || local ? null : (command?.action ?? null), local);
     return OK;
   }
 
@@ -136,6 +168,7 @@ export class TaskController {
     const samePress = now - this.#lastEscape < SAME_PRESS_MS;
     this.#lastEscape = now;
     if (samePress) return OK;
+    this.options.onEscape?.();
     if (this.#session) this.stop();
     else if (now - this.#stoppedAt < TWICE_MS || !isRunning(this.#view.status)) {
       this.options.screen.hidePill();
@@ -158,7 +191,12 @@ export class TaskController {
     return OK;
   }
 
-  async #run(session: Session, settings: Settings, direct: Action | null): Promise<void> {
+  async #run(
+    session: Session,
+    settings: Settings,
+    direct: Action | null,
+    local: RunAgent | null,
+  ): Promise<void> {
     const { adapter, screen, runAgent } = this.options;
     let status: TaskStatus = 'done';
     let message: string;
@@ -171,6 +209,7 @@ export class TaskController {
       await adapter.watch('escape');
       const result = direct ? await this.#runDirect(session, settings, direct) : null;
       if (result !== null) message = result;
+      else if (local) message = await local(this.#agentTask(session, settings));
       else if (runAgent) message = await runAgent(this.#agentTask(session, settings));
       else throw new Error('Link does not know that command yet.');
     } catch (error) {
@@ -236,8 +275,17 @@ export class TaskController {
     return {
       session,
       settings,
+      guideRequested: this.#guideRequested,
       act: (action, window, snapshotId) =>
         this.#act(session, settings, action, window, snapshotId, false),
+      actDirect: async (action) => {
+        const window = await this.options.adapter.getActiveWindow();
+        return this.#act(session, settings, action, window, null, true);
+      },
+      confirm: (request) => this.#confirm(session, request),
+      setSources: (sources) => {
+        this.#set({ sources: [...sources] });
+      },
       ask: async (question) => {
         this.#set({ status: 'asking', message: question });
         const answer = await session.waitFor('answer');
@@ -277,7 +325,6 @@ export class TaskController {
     snapshotId: string | null,
     direct: boolean,
   ): Promise<ActOutcome> {
-    const { adapter, screen } = this.options;
     const update = this.#addStep(ICONS[action.type], 'Checking the target');
     let text = '';
     this.#set({ status: 'acting', message: null });
@@ -292,23 +339,30 @@ export class TaskController {
         text = described;
         update('running', described);
       },
-      confirm: async ({ bounds, ...request }) => {
-        // The user needs the mouse to answer, so only Esc interrupts here.
-        await adapter.watch('escape');
-        if (bounds) screen.highlight(bounds, request.critical);
-        this.#set({ status: 'approval', approval: { id: this.#nextId++, ...request } });
-        try {
-          return (await session.waitFor('approval')) === 'approve' ? 'approve' : 'skip';
-        } finally {
-          screen.clear();
-          this.#set({ status: 'acting', approval: null });
-        }
-      },
+      confirm: (request) => this.#confirm(session, request),
     });
     const state = { done: 'done', skipped: 'skipped', interrupted: 'skipped', failed: 'failed' };
     update(state[outcome.state] as StepView['state']);
     if (text) session.actions.push(outcome.state === 'done' ? text : `${text} (${outcome.state})`);
     return outcome;
+  }
+
+  /** Shows the approval card. Only a click in the pill can approve it. */
+  async #confirm(
+    session: Session,
+    { bounds, ...request }: ApprovalRequest,
+  ): Promise<'approve' | 'skip'> {
+    const { adapter, screen } = this.options;
+    // The user needs the mouse to answer, so only Esc interrupts here.
+    await adapter.watch('escape');
+    if (bounds) screen.highlight(bounds, request.critical);
+    this.#set({ status: 'approval', approval: { id: this.#nextId++, ...request } });
+    try {
+      return (await session.waitFor('approval')) === 'approve' ? 'approve' : 'skip';
+    } finally {
+      screen.clear();
+      this.#set({ status: 'acting', approval: null });
+    }
   }
 
   #addStep(icon: StepIcon, text: string): (state: StepView['state'], text?: string) => void {

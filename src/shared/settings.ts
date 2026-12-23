@@ -23,6 +23,11 @@ export const settingsSchema = z.strictObject({
   speechEngine: z.enum(['local', 'openai']),
   /** Added to the built-in blocklist, which cannot be switched off. */
   blockedApps: z.array(z.string().trim().min(2).max(100)).max(100),
+  /** Estimated US dollars. Link checks both before every paid request. */
+  dailyCapUsd: z.number().min(0).max(1000),
+  monthlyCapUsd: z.number().min(0).max(10_000),
+  /** "Pause everything" in the tray. */
+  paused: z.boolean(),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -43,4 +48,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   speechEngine: 'local',
   blockedApps: [],
+  dailyCapUsd: 1,
+  monthlyCapUsd: 10,
+  paused: false,
 };

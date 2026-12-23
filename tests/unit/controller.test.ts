@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { TaskController, type RunAgent } from '../../src/main/task/controller';
+import { TaskController, type HistoryEntry, type RunAgent } from '../../src/main/task/controller';
 import { DEFAULT_SETTINGS, type Settings } from '../../src/shared/settings';
 import type { TaskView } from '../../src/shared/task';
-import type { HistoryEntry } from '../../src/shared/ipc';
 import { appWindow, fakeAdapter, fakeScreen, inputs, inspection } from './fakes';
 
 function setup(options: { settings?: Partial<Settings>; runAgent?: RunAgent } = {}) {

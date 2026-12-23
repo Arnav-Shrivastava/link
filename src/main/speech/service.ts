@@ -16,6 +16,8 @@ export class SpeechService {
     private readonly baseUrl: string,
     private readonly readKey: () => Promise<string | null>,
     private readonly onChange: () => void,
+    /** Checked before OpenAI is asked, and told the length afterwards. */
+    private readonly budget: { check(): void; addSeconds(seconds: number): void },
   ) {
     this.#store = new SpeechModelStore(folder);
     this.#local = new LocalSpeech(this.#store.path);
@@ -75,7 +77,10 @@ export class SpeechService {
     }
     const key = await this.readKey();
     if (!key) throw new Error('Add your OpenAI key in Settings to use OpenAI transcription.');
-    return transcribeWithOpenAi(this.baseUrl, key, samples);
+    this.budget.check();
+    const text = await transcribeWithOpenAi(this.baseUrl, key, samples);
+    this.budget.addSeconds(samples.length / 16_000);
+    return text;
   }
 
   dispose(): void {

@@ -5,6 +5,7 @@ import { createModelClient } from '../../src/main/agent/client';
 import { createAgent } from '../../src/main/agent/loop';
 import { describeScreen } from '../../src/main/agent/prompt';
 import { toDesktop, toolFor } from '../../src/main/agent/schema';
+import { createResponder } from '../../src/main/core/openai';
 import { estimateCost } from '../../src/main/core/prices';
 import { TaskController } from '../../src/main/task/controller';
 import type { Action } from '../../src/shared/actions';
@@ -247,7 +248,9 @@ describe('model client', () => {
     const request = vi.fn<typeof fetch>(() =>
       Promise.resolve((replies.shift() ?? (() => new Response(null, { status: 500 })))()),
     );
-    const client = createModelClient('https://x/v1', () => Promise.resolve(key), request, 1);
+    const budget = { check: () => undefined, add: () => undefined };
+    const respond = createResponder('https://x/v1', () => Promise.resolve(key), budget, request, 1);
+    const client = createModelClient(respond);
     const result = client({
       model: 'gpt-6.1-terra',
       instructions: '',

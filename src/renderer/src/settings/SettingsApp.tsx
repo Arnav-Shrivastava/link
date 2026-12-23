@@ -1,57 +1,42 @@
 import { useState } from 'react';
 import type { SettingsView } from '../../../shared/ipc';
-import { Mark } from '../ui/mark';
 import { Choices, CommitInput, Field, fieldStyle, Section } from './fields';
-import { HistorySection } from './History';
 import { HotkeyField } from './HotkeyField';
 import { KeyForm } from './KeyForm';
-import { Onboarding } from './Onboarding';
 import { Permissions, usePermissions } from './Permissions';
 import { SpeechModel } from './SpeechModel';
 import { save, useSettings } from './store';
 
-const SECTIONS = ['OpenAI', 'Safety', 'Voice', 'Shortcuts', 'Appearance', 'History'] as const;
+const SECTIONS = ['OpenAI', 'Safety', 'Voice', 'Shortcuts', 'Appearance'] as const;
 type SectionName = (typeof SECTIONS)[number];
 
-export function SettingsApp() {
-  const { view, problem } = useSettings();
+export function SettingsPage({ view }: { view: SettingsView }) {
+  const problem = useSettings((state) => state.problem);
   const [section, setSection] = useState<SectionName>('OpenAI');
-  if (!view) return null;
-  if (!view.settings.onboarded) return <Onboarding view={view} />;
-
   return (
-    <div className="flex h-full">
-      <nav
-        aria-label="Settings"
-        className="flex w-52 shrink-0 flex-col border-r border-line bg-sunken p-4"
-      >
-        <div className="mb-6 flex items-center gap-2.5 px-2 pt-1 text-lg font-semibold">
-          <Mark />
-          Link
-        </div>
+    <div>
+      <div role="group" aria-label="Settings sections" className="mb-8 flex flex-wrap gap-1">
         {SECTIONS.map((name) => (
           <button
             key={name}
             type="button"
-            aria-current={name === section ? 'page' : undefined}
+            aria-pressed={name === section}
             onClick={() => {
               setSection(name);
             }}
-            className={`rounded-lg px-3 py-2 text-left text-sm font-medium transition duration-150 ${name === section ? 'bg-raised text-text' : 'text-muted hover:text-text'}`}
+            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition duration-150 ${name === section ? 'bg-raised text-text' : 'text-muted hover:text-text'}`}
           >
             {name}
           </button>
         ))}
-        <p className="mt-auto px-3 text-xs text-muted">Version {view.appVersion}</p>
-      </nav>
-      <main className="flex-1 overflow-y-auto px-10 py-9">
-        <Body section={section} view={view} />
-        {problem && (
-          <p role="alert" className="mt-6 text-sm text-danger">
-            {problem}
-          </p>
-        )}
-      </main>
+      </div>
+      <Body section={section} view={view} />
+      {problem && (
+        <p role="alert" className="mt-6 text-sm text-danger">
+          {problem}
+        </p>
+      )}
+      <p className="mt-10 text-xs text-muted">Version {view.appVersion}</p>
     </div>
   );
 }
@@ -98,6 +83,35 @@ function Body({ section, view }: { section: SectionName; view: SettingsView }) {
                 step={5000}
                 value={String(settings.tokenBudget)}
                 onCommit={(value) => void save({ tokenBudget: Number(value) })}
+              />
+            )}
+          </Field>
+          <Field
+            label="Daily spending cap, in US dollars"
+            hint="Link checks this estimate before every paid request. The last one can go slightly over."
+          >
+            {(id) => (
+              <CommitInput
+                id={id}
+                type="number"
+                min={0}
+                max={1000}
+                step={0.5}
+                value={String(settings.dailyCapUsd)}
+                onCommit={(value) => void save({ dailyCapUsd: Number(value) })}
+              />
+            )}
+          </Field>
+          <Field label="Monthly spending cap, in US dollars">
+            {(id) => (
+              <CommitInput
+                id={id}
+                type="number"
+                min={0}
+                max={10000}
+                step={1}
+                value={String(settings.monthlyCapUsd)}
+                onCommit={(value) => void save({ monthlyCapUsd: Number(value) })}
               />
             )}
           </Field>
@@ -224,7 +238,5 @@ function Body({ section, view }: { section: SectionName; view: SettingsView }) {
           />
         </Section>
       );
-    case 'History':
-      return <HistorySection />;
   }
 }

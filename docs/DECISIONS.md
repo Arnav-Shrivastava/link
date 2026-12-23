@@ -51,3 +51,27 @@
 ## 013: Installers are not signed with a certificate
 
 2026-12-23. There is no certificate yet. The Mac app has an ad-hoc signature, because Apple silicon does not run code without one. SmartScreen, Gatekeeper and some antivirus tools will object, and the README says so.
+
+## 014: A router in front of the screen agent
+
+2026-12-23. The model can answer, ask, call a tool, or choose `use_computer`. That last choice takes no input: the screen agent receives the user's own words, so nothing the model has read can become a screen instruction. It costs one more small model call per screen task.
+
+## 015: SQLite with encrypted records
+
+2026-12-23. Electron's Node.js includes SQLite, so there is no native module to ship. Each record is sealed with AES-256-GCM, bound to its name and ID, with a key that `safeStorage` wraps. If the key is lost, Link says so and never overwrites the data.
+
+## 016: Taint, not detection
+
+2026-12-23. Link does not try to spot malicious text. A task that reads anything written by others is marked, and the gate is stricter from then on. The mark also follows answers into later questions, because the model can still see them.
+
+## 017: Tool changes ask by default, direct commands do not
+
+2026-12-23. This extends decision 007 to tools. "Timer 5 minutes" names the exact action, so it runs. The same action chosen by the model shows a card in the default mode. Critical tools always show one.
+
+## 018: Approvals stay in the pill
+
+2026-12-23. The chat page can start a task but cannot approve one. A single small window that only shows approvals is easier to protect and to recognise.
+
+## 019: Unknown models count at the highest price
+
+2026-12-23. A spending cap that ignored models without a listed price would not be a cap. The check runs before each request, so the last one can end slightly above it.

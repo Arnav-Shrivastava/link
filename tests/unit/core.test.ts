@@ -2,7 +2,6 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { History } from '../../src/main/core/history';
 import { KeyVault } from '../../src/main/core/key-vault';
 import { checkKey } from '../../src/main/core/openai-key-check';
 import { errorText, redact } from '../../src/main/core/redact';
@@ -103,14 +102,16 @@ describe('redact', () => {
   });
 });
 
-describe('History', () => {
-  it('keeps the newest entries first and clears', () => {
-    const history = new History(join(dir, 'history.json'));
-    history.add({ at: '1', goal: 'a', outcome: 'Done', actions: [] });
-    history.add({ at: '2', goal: 'b', outcome: 'Done', actions: [] });
-    expect(history.list().map((entry) => entry.goal)).toEqual(['b', 'a']);
-    history.clear();
-    expect(history.list()).toEqual([]);
+describe('settings from an earlier version', () => {
+  it('keep their values and gain the new defaults', () => {
+    const path = join(dir, 'settings.json');
+    const old: Partial<typeof DEFAULT_SETTINGS> = { ...DEFAULT_SETTINGS, blockedApps: ['Diary'] };
+    delete old.dailyCapUsd;
+    delete old.paused;
+    writeFileSync(path, JSON.stringify(old));
+    const { current } = new SettingsStore(path);
+    expect(current.blockedApps).toEqual(['Diary']);
+    expect(current.dailyCapUsd).toBe(1);
   });
 });
 

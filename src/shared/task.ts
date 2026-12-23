@@ -14,7 +14,18 @@ export type TaskStatus =
   | 'error';
 
 export type StepIcon =
-  'click' | 'type' | 'keys' | 'scroll' | 'drag' | 'app' | 'wait' | 'point' | 'ask' | 'you' | 'done';
+  | 'click'
+  | 'type'
+  | 'keys'
+  | 'scroll'
+  | 'drag'
+  | 'app'
+  | 'wait'
+  | 'point'
+  | 'ask'
+  | 'you'
+  | 'done'
+  | 'tool';
 
 export interface StepView {
   id: number;
@@ -41,6 +52,12 @@ export interface UsageView {
   estimatedUsd: number | null;
 }
 
+/** A web page that an answer is based on. */
+export interface Source {
+  title: string;
+  url: string;
+}
+
 export interface TaskView {
   status: TaskStatus;
   goal: string | null;
@@ -49,6 +66,9 @@ export interface TaskView {
   approval: ApprovalView | null;
   guide: boolean;
   usage: UsageView | null;
+  sources: Source[];
+  /** The request was spoken, so the answer may be too. */
+  spoken: boolean;
 }
 
 export const IDLE_TASK: TaskView = {
@@ -59,6 +79,8 @@ export const IDLE_TASK: TaskView = {
   approval: null,
   guide: false,
   usage: null,
+  sources: [],
+  spoken: false,
 };
 
 /** States in which a task is under way and Stop has something to stop. */

@@ -28,6 +28,7 @@ try {
   await settings.evaluate(() => globalThis.close());
 
   openAi.replies.push(
+    { call: 'use_computer', input: {} },
     (body) => step({ type: 'type', target: idOf(body, 'edit', 'Notes'), text: 'Good morning' }),
     (body) => step({ type: 'click', target: idOf(body, 'button', 'Back') }),
     (body) => step({ type: 'click', target: idOf(body, 'button', 'Send') }),
@@ -50,7 +51,7 @@ try {
   assert.ok(!lines.includes('clicked:Send'));
   console.log('smart path: typed, clicked, and did not send without approval');
 
-  const request = openAi.requests[0];
+  const request = openAi.requests[1];
   const image = request.input.at(-1).content.find((part) => part.type === 'input_image');
   assert.match(image.image_url, /^data:image\/png;base64,/);
   writeFileSync(
@@ -59,10 +60,13 @@ try {
   );
   assert.equal(request.store, false);
   assert.ok(!JSON.stringify(openAi.requests).includes(TEST_KEY));
-  assert.match(JSON.stringify(openAi.requests[3].input), /The user declined this step/);
+  assert.match(JSON.stringify(openAi.requests[4].input), /The user declined this step/);
 
   // Esc must stop a task that is in the middle of a wait.
-  openAi.replies.push(step({ type: 'wait', milliseconds: 9000 }));
+  openAi.replies.push(
+    { call: 'use_computer', input: {} },
+    step({ type: 'wait', milliseconds: 9000 }),
+  );
   await say('wait for a while and then look');
   await reach('Thinking');
   await pause(700);

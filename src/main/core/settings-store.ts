@@ -11,7 +11,11 @@ export class SettingsStore {
 
   constructor(private readonly path: string) {
     // An unreadable or edited file falls back to the defaults, which are the safest options.
-    const parsed = settingsSchema.safeParse(readJson(path));
+    // Settings added since the file was saved take their defaults.
+    const saved = readJson(path);
+    const parsed = settingsSchema.safeParse(
+      saved && typeof saved === 'object' ? { ...DEFAULT_SETTINGS, ...saved } : saved,
+    );
     this.#settings = parsed.success ? parsed.data : DEFAULT_SETTINGS;
   }
 

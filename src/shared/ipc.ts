@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ActivityEntry, AssistantView, Page } from './assistant';
 import { settingsPatchSchema, type Settings } from './settings';
 import type { OverlayView, TaskView } from './task';
 
@@ -14,7 +15,11 @@ const nothing = z.undefined();
 export const REQUESTS = {
   'task:submit': {
     roles: ['pill'],
-    input: z.strictObject({ text: z.string().trim().min(1).max(2000), guide: z.boolean() }),
+    input: z.strictObject({
+      text: z.string().trim().min(1).max(2000),
+      guide: z.boolean(),
+      spoken: z.boolean(),
+    }),
   },
   'task:decide': {
     roles: ['pill'],
@@ -24,7 +29,7 @@ export const REQUESTS = {
   'task:escape': { roles: ['pill'], input: nothing },
   'task:resume': { roles: ['pill'], input: nothing },
   'task:next': { roles: ['pill'], input: nothing },
-  'task:get': { roles: ['pill'], input: nothing },
+  'task:get': { roles: ['pill', 'settings'], input: nothing },
   'pill:height': { roles: ['pill'], input: z.int().min(40).max(900) },
   /** The pill does not take focus from other apps during a task until the user asks to type. */
   'pill:focus': { roles: ['pill'], input: nothing },
@@ -39,8 +44,14 @@ export const REQUESTS = {
   'settings:update': { roles: ['settings'], input: settingsPatchSchema },
   'key:save': { roles: ['settings'], input: z.string().trim().min(8).max(500) },
   'key:delete': { roles: ['settings'], input: nothing },
-  'history:get': { roles: ['settings'], input: nothing },
-  'history:clear': { roles: ['settings'], input: nothing },
+  'activity:get': { roles: ['settings'], input: nothing },
+  'activity:clear': { roles: ['settings'], input: nothing },
+  'assistant:get': { roles: ['settings'], input: nothing },
+  /** Starts a task from the main window. Approvals still happen in the pill only. */
+  'chat:send': { roles: ['settings'], input: z.string().trim().min(1).max(2000) },
+  'chat:clear': { roles: ['settings'], input: nothing },
+  /** Opens a page that the last answers cite. Any other address is refused. */
+  'source:open': { roles: ['pill', 'settings'], input: z.string().max(4000) },
   'speech:install': { roles: ['settings'], input: nothing },
   'speech:remove': { roles: ['settings'], input: nothing },
   'permissions:get': { roles: ['settings'], input: nothing },
@@ -70,13 +81,6 @@ export interface SpeechView {
   message: string | null;
 }
 
-export interface HistoryEntry {
-  at: string;
-  goal: string;
-  outcome: string;
-  actions: string[];
-}
-
 export interface RequestOutput {
   'task:submit': Outcome;
   'task:decide': Outcome;
@@ -94,8 +98,12 @@ export interface RequestOutput {
   'settings:update': Outcome;
   'key:save': Outcome;
   'key:delete': Outcome;
-  'history:get': HistoryEntry[];
-  'history:clear': Outcome;
+  'activity:get': ActivityEntry[];
+  'activity:clear': Outcome;
+  'assistant:get': AssistantView;
+  'chat:send': Outcome;
+  'chat:clear': Outcome;
+  'source:open': Outcome;
   'speech:install': Outcome;
   'speech:remove': Outcome;
   'permissions:get': Record<PermissionName, PermissionState>;
@@ -107,10 +115,13 @@ export interface PushEvents {
   task: TaskView;
   settings: SettingsView;
   overlay: OverlayView;
+  assistant: AssistantView;
+  /** The main window should show this page. */
+  page: Page;
   /** The pill was shown; `listen` asks it to start push-to-talk. */
   shown: { listen: boolean };
 }
-export const PUSH_CHANNELS = ['task', 'settings', 'overlay', 'shown'] as const;
+export const PUSH_CHANNELS = ['task', 'settings', 'overlay', 'shown', 'assistant', 'page'] as const;
 
 type Unsubscribe = () => void;
 

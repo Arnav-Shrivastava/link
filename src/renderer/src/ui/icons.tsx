@@ -61,6 +61,9 @@ const PATHS = {
     </>
   ),
   done: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  tool: (
+    <path d="M14.5 6.5a4 4 0 0 0-5.3 5l-5 5 3.3 3.3 5-5a4 4 0 0 0 5-5.3l-2.5 2.5-2.8-.7-.7-2.8z" />
+  ),
   shield: <path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.3 7 9 4.1-1.7 7-4.7 7-9V6z" />,
 } satisfies Record<string, ReactNode> & Record<StepIcon, ReactNode>;
 

@@ -12,10 +12,10 @@ export const stepSchema = z.strictObject({
 });
 export type ModelStep = z.infer<typeof stepSchema>;
 
-type Json = { [key: string]: Json } | Json[] | string | number | boolean | null;
+export type Json = { [key: string]: Json } | Json[] | string | number | boolean | null;
 
 /** Rewrites zod's JSON Schema into the subset that strict function tools accept. */
-function toStrict(node: Json): Json {
+export function toStrict(node: Json): Json {
   if (Array.isArray(node)) return node.map(toStrict);
   if (node === null || typeof node !== 'object') return node;
   const result: Record<string, Json> = {};

@@ -1,4 +1,4 @@
 import { mount } from '../ui/mount';
-import { SettingsApp } from './SettingsApp';
+import { App } from '../home/App';
 
-mount(<SettingsApp />);
+mount(<App />);

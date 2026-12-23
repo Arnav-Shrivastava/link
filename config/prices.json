@@ -2,6 +2,8 @@
   "source": "https://developers.openai.com/api/docs/pricing",
   "checked": "2026-12-23",
   "note": "US dollars per million tokens, standard tier, for requests of up to 272,000 input tokens. Edit this file if prices change.",
+  "webSearchPerCall": 0.01,
+  "transcriptionPerMinute": 0.0045,
   "models": {
     "gpt-6.1-terra": { "input": 1.0, "cachedInput": 0.05, "cacheWrite": 1.25, "output": 5.0 },
     "gpt-6.2-sol": { "input": 2.0, "cachedInput": 0.1, "output": 10.0 },
