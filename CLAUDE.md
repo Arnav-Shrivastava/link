@@ -20,7 +20,7 @@ Electron, strict TypeScript, React, Vite (electron-vite), Tailwind, Framer Motio
 - `native/macos/`: Swift helper, compiled by CI
 - `src/main/agent/`: model client, prompt, agent loop
 - `config/prices.json`: editable model prices
-- Planned: `site/`
+- `site/`: landing page with its own `package.json`; see `site/DEPLOY.md`
 
 ## Commands
 
@@ -32,6 +32,8 @@ Electron, strict TypeScript, React, Vite (electron-vite), Tailwind, Framer Motio
 - `npm run build:helper`: build the native helper (needs the .NET 10 SDK)
 - `npm run test:helper`, `node tests/e2e/{fast-path,smart-path,guide-path}.mjs`: Windows only, move the real mouse and keyboard; do not touch the PC. `LINK_TEST_MODEL` adds the voice test
 - `node tests/e2e/gallery.mjs`: capture every screen in light and dark to `artifacts/gallery/`
+- `npm run package`: build the installer into `release/`; `node tests/e2e/packaged.mjs <Link.exe>` tests it
+- `node tests/e2e/demo/{notepad,scroll,draft,settings}.mjs`: Windows only, demos in real apps
 - `npm run icons`: redraw icons from `build/mark.mjs`
 - `npm run build && npm run smoke`: build, launch the app, check its security settings
 

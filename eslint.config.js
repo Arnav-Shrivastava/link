@@ -4,7 +4,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['out/', 'dist/', 'release/', 'artifacts/', 'node_modules/', '*.config.ts.*.mjs'] },
+  { ignores: ['out/', '**/dist/', 'release/', 'artifacts/', 'node_modules/', '*.config.ts.*.mjs'] },
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
@@ -37,6 +37,7 @@ export default tseslint.config(
     },
   },
   { files: ['**/*.{js,mjs}'], languageOptions: { globals: globals.node } },
+  { files: ['site/src/*.js'], languageOptions: { globals: globals.browser } },
   {
     files: ['src/renderer/public/*.js'],
     languageOptions: { globals: globals.audioWorklet },

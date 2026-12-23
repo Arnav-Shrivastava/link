@@ -10,11 +10,12 @@
 - Milestone 4, overlay and guide mode: click-through marks and pointer on each display, guide mode with Next step and change detection. Run on this PC: marks reach the screen, stay out of screenshots, and guide mode never touches the window.
 - Milestone 5, safety: 54 attack tests, of which 48 got through at first. Closed: disguised and inflected button names, programs started from lists, Tab and control characters in typed text, Enter and Space on a focused button, unusual spellings of shortcuts, clicks inside unidentified areas, pages that become blocked during a screenshot, and typed text in the history.
 - Milestone 6, polish: every screen and state captured in light and dark with `node tests/e2e/gallery.mjs`, reviewed and improved twice.
+- Demos in real apps on this PC: opened Notepad and typed a sentence; scrolled a page in Edge by (synthetic) voice; followed guide mode in Windows Settings; drafted an email in a sample page and stopped at Send. The last two used prepared answers in place of the model.
+- Milestone 7, landing page: Lighthouse 13.9.1 on a local copy with Cloudflare's headers gave performance 98 on mobile and 100 on desktop, and 100 for accessibility, best practices and SEO on both.
 
 ## Next
 
-1. Milestone 7: landing page.
-2. Milestone 8: installers and release.
+1. Milestone 8: installers and release.
 
 ## Not verified
 

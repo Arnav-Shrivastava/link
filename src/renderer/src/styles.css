@@ -87,7 +87,8 @@ body {
 .panel-shadow {
   box-shadow:
     0 1px 0 rgb(255 255 255 / 0.05) inset,
-    0 10px 24px rgb(0 0 0 / 0.32);
+    /* It must fade out within the 12 px margin of the window, or its edge shows. */ 0 5px 11px
+      rgb(0 0 0 / 0.3);
 }
 
 @media (prefers-reduced-motion: reduce) {

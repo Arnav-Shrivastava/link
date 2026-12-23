@@ -1,7 +1,7 @@
 {
   "name": "link-desktop",
   "productName": "Link",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "A voice and text desktop agent for Windows and macOS that shows you what it is about to do.",
   "license": "MIT",
@@ -26,15 +26,11 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "build:helper": "node scripts/build-helper.mjs",
     "icons": "electron scripts/icons.mjs",
-    "smoke": "node tests/e2e/smoke.mjs"
+    "smoke": "node tests/e2e/smoke.mjs",
+    "package": "npm run build:helper && npm run build && node scripts/notices.mjs && electron-builder --config electron-builder.config.mjs"
   },
   "dependencies": {
-    "framer-motion": "^15.0.3",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "sherpa-onnx-node": "^2.0.4",
-    "zod": "^4.6.7",
-    "zustand": "^5.1.1"
+    "sherpa-onnx-node": "^2.0.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -45,16 +41,22 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "framer-motion": "^15.0.3",
     "globals": "^17.15.1",
     "playwright-core": "^1.66.1",
     "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
   }
 }

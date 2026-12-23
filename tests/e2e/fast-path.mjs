@@ -2,16 +2,11 @@
 // Uses a synthetic voice, and the speech model from LINK_TEST_MODEL (a folder) if it is set.
 import assert from 'node:assert/strict';
 import { cpSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { drive, openFixture, pause, powershell, pressKeys, until } from './desktop.mjs';
+import { join } from 'node:path';
+import { drive, openFixture, pause, pressKeys, speakToFile, until } from './desktop.mjs';
 import { launchLink, ONBOARDED } from './launch.mjs';
 
-const wav = resolve('artifacts/voice.wav');
-const speech = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><break time='1500ms'/>Scroll down.<break time='3s'/></speak>`;
-powershell(
-  `Add-Type -AssemblyName System.Speech; $v = New-Object Speech.Synthesis.SpeechSynthesizer; $v.SetOutputToWaveFile('${wav}'); $v.SpeakSsml('${speech.replaceAll("'", "''")}'); $v.Dispose()`,
-);
-
+const wav = speakToFile('Scroll down.');
 const fixture = await openFixture();
 const { lines } = fixture;
 const link = await launchLink({

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Link: a desktop agent that asks first</title>
+    <meta
+      name="description"
+      content="Say or type what you want done. Link shows each step on your screen and waits for your approval. Free and open source for Windows, with an experimental Mac build."
+    />
+    <meta name="theme-color" content="#10161f" />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar wrap">
+      <a class="brand" href="/"><img src="/mark.svg" alt="" width="30" height="30" />Link</a>
+      <nav aria-label="Main">
+        <a href="#safety">Safety</a>
+        <a href="#cost">Cost</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/Arnav-Shrivastava/link">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap">
+        <h1><span>Your computer, by request.</span> <span>Your call, every step.</span></h1>
+        <p class="lead">
+          Tell Link what you want done. It works in the apps you already use, points at what it is
+          about to click, and waits for you to approve it.
+        </p>
+        <p class="actions">
+          <a class="button" href="https://github.com/Arnav-Shrivastava/link/releases/latest"
+            >Download for Windows</a
+          >
+          <a class="quiet" href="#install">Mac and install steps</a>
+        </p>
+
+        <figure class="demo" data-step="4">
+          <div class="stage" aria-hidden="true">
+            <div class="pill">
+              <div class="ask">
+                <i class="dot"></i><span class="typed">Reply to Sam that Friday works</span>
+              </div>
+              <div class="card">
+                <b>Click "Send"</b>
+                <span>This may send something to other people.</span>
+                <div><em>Skip</em><strong>Approve</strong></div>
+              </div>
+            </div>
+            <div class="app">
+              <div class="line w40"></div>
+              <div class="line w70"></div>
+              <div class="line w55"></div>
+              <div class="reply">
+                <span class="written">Friday works for me. See you then.</span>
+              </div>
+              <div class="send">Send</div>
+            </div>
+            <svg class="pointer" width="38" height="38" viewBox="0 0 34 34">
+              <path d="M1.5 1.5 C12 3 25 5 29 14 C33 24 24 33 14 29 C5 25 3 12 1.5 1.5 Z" />
+              <circle cx="17.5" cy="17.5" r="4" />
+            </svg>
+          </div>
+          <figcaption>
+            Illustration: a request is typed, Link writes the reply, points at Send, and stops for
+            approval.
+            <button type="button" id="replay">Replay</button>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="wrap split">
+        <div>
+          <h2>What it does</h2>
+          <p>
+            Ask in plain words, typed or spoken. Link opens apps, clicks, types and scrolls, one
+            step at a time.
+          </p>
+          <p>
+            If you would rather learn than delegate, choose <b>Show me how</b>. Link marks each
+            thing to click on your real screen and leaves the clicking to you.
+          </p>
+        </div>
+        <ul class="requests" aria-label="Example requests">
+          <li>Open Notepad</li>
+          <li>Scroll down</li>
+          <li>Draft an email to Sam saying the report is ready</li>
+          <li>Show me where the display scale setting is</li>
+        </ul>
+      </section>
+
+      <figure class="shot wrap">
+        <img
+          src="/src/draft.webp"
+          width="1500"
+          height="880"
+          loading="lazy"
+          alt="Link's approval card over a sample mail page. The email is written, the Send button is outlined, and Link asks before clicking it."
+        />
+        <figcaption>
+          A real screenshot of Link in a sample mail page. For this test, prepared answers stood in
+          for the AI model.
+        </figcaption>
+      </figure>
+
+      <section class="wrap">
+        <h2>How it works</h2>
+        <ol class="flow">
+          <li>
+            <h3>You ask</h3>
+            <p>Simple commands such as "scroll down" run on your computer, with no AI call.</p>
+          </li>
+          <li>
+            <h3>Link looks</h3>
+            <p>
+              For anything bigger, it reads the window you are in and sends a picture of it to
+              OpenAI with your key.
+            </p>
+          </li>
+          <li>
+            <h3>One step comes back</h3>
+            <p>Link checks that step against its own rules, points at the target and asks you.</p>
+          </li>
+          <li>
+            <h3>It checks the result</h3>
+            <p>Link looks again before the next step, and stops if the same step fails twice.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="safety" class="band">
+        <div class="wrap split">
+          <div>
+            <h2>Safety is in the code, not in a prompt</h2>
+            <dl class="rules">
+              <dt>You approve every action</dt>
+              <dd>
+                That is the default. If you relax it, sending, deleting, paying, installing and
+                terminal commands still need your click.
+              </dd>
+              <dt>Esc stops at once</dt>
+              <dd>Moving your mouse pauses a task that is running.</dd>
+              <dt>Some places are off limits</dt>
+              <dd>
+                Link does not type into password fields, act in administrator windows, or look at
+                password managers and banking apps it recognizes.
+              </dd>
+              <dt>Text on screen is not an instruction</dt>
+              <dd>Only what you type or say counts as a request.</dd>
+            </dl>
+          </div>
+          <img
+            src="/src/safety.webp"
+            width="1083"
+            height="805"
+            loading="lazy"
+            alt="Link's safety settings: approve every action, approve risky actions, or guide only, and a list of blocked apps."
+          />
+        </div>
+      </section>
+
+      <section id="cost" class="wrap split">
+        <div>
+          <h2>Your key, your bill</h2>
+          <p>
+            Link is free. Bigger requests use your own OpenAI key, and OpenAI bills you directly.
+            Your operating system encrypts the key, and Link sends it only to OpenAI.
+          </p>
+          <p>
+            Each task shows its tokens and an estimated cost. You can set a step limit and a token
+            budget, and choose another model.
+          </p>
+        </div>
+        <table>
+          <caption>
+            OpenAI's list price for the default model, checked 23 December 2026.
+            <a href="https://developers.openai.com/api/docs/pricing">Current prices</a>
+          </caption>
+          <tbody>
+            <tr>
+              <th scope="row">Model</th>
+              <td>gpt-6.1-terra</td>
+            </tr>
+            <tr>
+              <th scope="row">Input</th>
+              <td>$1.00 per million tokens</td>
+            </tr>
+            <tr>
+              <th scope="row">Output</th>
+              <td>$5.00 per million tokens</td>
+            </tr>
+            <tr>
+              <th scope="row">Simple commands</th>
+              <td>No cost, they run locally</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="install" class="wrap">
+        <h2>Install</h2>
+        <div class="systems">
+          <article>
+            <h3>Windows 11</h3>
+            <ol>
+              <li>
+                Download <b>Link-Setup-x64.exe</b> from the
+                <a href="https://github.com/Arnav-Shrivastava/link/releases/latest"
+                  >latest release</a
+                >.
+              </li>
+              <li>
+                The installer is not signed, so SmartScreen may warn you. If you trust it, choose
+                <b>More info</b>, then <b>Run anyway</b>. The release lists a SHA-256 checksum to
+                compare.
+              </li>
+              <li>Open Link with <kbd>Ctrl</kbd> + <kbd>Space</kbd> and add your OpenAI key.</li>
+            </ol>
+          </article>
+          <article>
+            <h3>macOS 14 or later <span class="tag">Experimental</span></h3>
+            <p>
+              The Mac version compiles and passes automated checks. Nobody has tried it on a real
+              Mac yet, so expect problems.
+            </p>
+            <ol>
+              <li>Download <b>Link-universal.dmg</b> and drag Link to Applications.</li>
+              <li>
+                It is not signed or notarized. After the first blocked launch, open
+                <b>System Settings, Privacy &amp; Security</b> and choose <b>Open Anyway</b>.
+              </li>
+              <li>Link asks for Accessibility, Screen Recording and Microphone access.</li>
+            </ol>
+          </article>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <h2>What to know first</h2>
+        <ul class="limits">
+          <li>
+            Link is new. It can misread a screen or choose the wrong step, so read each card before
+            you approve it.
+          </li>
+          <li>
+            For bigger requests, OpenAI receives a picture and the text of the window you are using.
+            Close anything private first.
+          </li>
+          <li>Apps that do not describe their buttons to Windows are harder for Link to use.</li>
+          <li>
+            "Approve risky actions" relies on the names that apps give their buttons. A hostile page
+            can use a misleading name.
+          </li>
+          <li>On-device speech recognition understands English only.</li>
+          <li>
+            Antivirus software may flag the helper that reads the screen and moves the mouse,
+            because it is new and unsigned.
+          </li>
+        </ul>
+      </section>
+
+      <section class="wrap faq">
+        <h2>Questions</h2>
+        <details>
+          <summary>Does Link save my screen or voice?</summary>
+          <p>
+            No. Screenshots and recordings stay in memory and are never written to disk. History
+            keeps a text list of steps, which you can clear.
+          </p>
+        </details>
+        <details>
+          <summary>Can I use it without an OpenAI key?</summary>
+          <p>Yes, for simple commands such as opening apps, scrolling, typing and pressing keys.</p>
+        </details>
+        <details>
+          <summary>Where does my voice go?</summary>
+          <p>
+            Nowhere by default. A 44 MB speech model runs on your computer after you choose to
+            download it. Transcription with OpenAI is optional.
+          </p>
+        </details>
+        <details>
+          <summary>Is it open source?</summary>
+          <p>
+            Yes, under the MIT license.
+            <a href="https://github.com/Arnav-Shrivastava/link">Read the code on GitHub.</a>
+          </p>
+        </details>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>Link is MIT licensed. Not affiliated with OpenAI or Nintendo.</p>
+      <p>
+        <a href="https://github.com/Arnav-Shrivastava/link">GitHub</a>
+        <a href="https://github.com/Arnav-Shrivastava/link/security">Report a security problem</a>
+      </p>
+    </footer>
+    <script type="module" src="/src/demo.js"></script>
+  </body>
+</html>

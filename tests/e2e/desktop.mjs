@@ -1,5 +1,6 @@
 // Shared helpers for tests that use the real Windows desktop.
 import { execFileSync, spawn } from 'node:child_process';
+import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 
 const FLAGS = ['-NoProfile', '-ExecutionPolicy', 'Bypass'];
@@ -58,4 +59,14 @@ export function idOf(body, role, name) {
   const match = new RegExp(`^(\\d+) ${role} "${name}"`, 'm').exec(text);
   if (!match) throw new Error(`The model was not sent ${role} "${name}":\n${text}`);
   return { by: 'element', id: Number(match[1]) };
+}
+
+/** Records a synthetic voice, with silence around it, for Chromium's fake microphone. */
+export function speakToFile(words) {
+  const wav = resolve('artifacts/voice.wav');
+  const speech = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><break time='1500ms'/>${words}<break time='3s'/></speak>`;
+  powershell(
+    `Add-Type -AssemblyName System.Speech; $v = New-Object Speech.Synthesis.SpeechSynthesizer; $v.SetOutputToWaveFile('${wav}'); $v.SpeakSsml('${speech.replaceAll("'", "''")}'); $v.Dispose()`,
+  );
+  return wav;
 }
