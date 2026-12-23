@@ -8,11 +8,12 @@
 - Milestone 3, smart path: agent loop on the Responses API with one strict action per step, change checks, limits, usage and cost. Run on this PC with a stand-in for OpenAI: typed and clicked in a real window, skipped a send, and stopped with a real Esc.
 - macOS helper in Swift. CI compiles it and checks its protocol and refusals only.
 - Milestone 4, overlay and guide mode: click-through marks and pointer on each display, guide mode with Next step and change detection. Run on this PC: marks reach the screen, stay out of screenshots, and guide mode never touches the window.
+- Milestone 5, safety: 54 attack tests, of which 48 got through at first. Closed: disguised and inflected button names, programs started from lists, Tab and control characters in typed text, Enter and Space on a focused button, unusual spellings of shortcuts, clicks inside unidentified areas, pages that become blocked during a screenshot, and typed text in the history.
 
 ## Next
 
-1. Milestone 5: attack the safety rules and fix what breaks.
-2. Milestone 6: polish every screen.
+1. Milestone 6: polish every screen.
+2. Milestone 7: landing page.
 
 ## Not verified
 

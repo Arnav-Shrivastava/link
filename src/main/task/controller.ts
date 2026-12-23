@@ -188,7 +188,8 @@ export class TaskController {
     this.#set({ status, message, steps, approval: null });
     this.options.addHistory({
       at: new Date().toISOString(),
-      goal: session.goal,
+      // The words to type are part of this kind of goal, and they may be private.
+      goal: direct?.type === 'type' ? 'Type some text' : session.goal,
       outcome: message,
       actions: session.actions,
     });

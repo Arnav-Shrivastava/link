@@ -2,6 +2,7 @@ import { isPassive, type Action } from '../../shared/actions';
 import type { Inspection } from '../../shared/helper-protocol';
 import type { ApprovalMode } from '../../shared/settings';
 import type { UiElement, WindowInfo } from '../../shared/ui-tree';
+import { normalizeKeys } from '../fast-path/keys';
 import { isBlockedName, isBlockedWindow, isTerminalName, isTerminalWindow } from './apps';
 
 export type Verdict =
@@ -37,32 +38,46 @@ const critical = (reason: string): Risk => ({ level: 'critical', reason });
  * Words that always need a click to confirm. Several languages are covered; names in any other
  * script are treated as unclear, which also needs approval.
  */
+const words = (list: string) => new RegExp(`\\b(${list})(s|ing)?\\b`);
 const CRITICAL_WORDS: [RegExp, string][] = [
   [
-    /\b(send|submit|reply|forward|share|enviar|senden|envoyer|invia|verzenden|partager|compartir|teilen)\b/,
+    words(
+      '(re)?send|submit|submitting|reply|replies|forward|share|sharing|call|dial|invite|enviar|senden|envoyer|invia|verzenden|partager|compartir|teilen',
+    ),
     'This may send something to other people.',
   ],
   [
-    /\b(post|publish|tweet|go live|publicar|veroffentlichen|publier)\b/,
+    words('post|publish|tweet|go live|deploy|merge|publicar|veroffentlichen|publier'),
     'This may publish something.',
   ],
   [
-    /\b(delete|remove|erase|discard|trash|empty|wipe|format|reset|uninstall|eliminar|borrar|loschen|entfernen|supprimer|elimina|excluir|apagar)\b/,
+    words(
+      'delet(e|ing)|remov(e|ing)|eras(e|ing)|discard|trash|recycle bin|empty|wipe|clear|format|reset|uninstall|block|leave|eliminar|borrar|loschen|entfernen|supprimer|elimina|excluir|apagar',
+    ),
     'This may delete something.',
   ],
   [
-    /\b(pay|buy|purchase|order|checkout|check out|subscribe|donate|transfer|withdraw|bid|pagar|comprar|kaufen|bezahlen|bestellen|payer|acheter|paga|acquista)\b/,
-    'This may spend money.',
+    words(
+      '(re)?pay|payment|buy|purchas(e|ing)|order|checkout|check out|(un)?subscribe|subscription|donat(e|ion)|transfer|withdraw|bid|pagar|comprar|kaufen|bezahlen|bestellen|payer|acheter|paga|acquista',
+    ),
+    'This may spend money or change a plan.',
   ],
   [
-    /\b(install|update now|instalar|installieren|installer|installa)\b/,
+    words('install|update now|instalar|installieren|installer|installa'),
     'This may install software.',
   ],
   [
-    /\b(allow|grant|authorize|authorise|permit|approve|accept|agree|trust|enable|permitir|autorizar|erlauben|zulassen|autoriser|accepter|akzeptieren|aceptar|consenti)\b/,
+    words(
+      'allow|grant|authoriz(e|ing)|authoris(e|ing)|permit|approv(e|ing)|accept|agree|trust|enabl(e|ing)|confirm|sign(?! in\\b)|permitir|autorizar|erlauben|zulassen|autoriser|accepter|akzeptieren|aceptar|consenti|confirmar|bestatigen|confirmer',
+    ),
     'This may grant access or accept terms.',
   ],
-  [/\b(run|execute|ejecutar|ausfuhren|executer)\b/, 'This may run a program.'],
+  [/\b(log|sign) ?(out|off)\b/, 'This may sign you out.'],
+  [words('run|execut(e|ing)|ejecutar|ausfuhren|executer'), 'This may run a program.'],
+  [
+    /\.(exe|msi|msix|bat|cmd|com|ps1|vbs|js|jar|scr|reg|lnk|sh|command|pkg|dmg|app)\b/,
+    'This may run a program.',
+  ],
 ];
 
 /** Buttons and menu items that only move around an app. Any other button needs approval. */
@@ -70,8 +85,7 @@ const NAVIGATION =
   /^(back|go back|forward|go forward|next page|previous|previous page|search|find|menu|more|more options|show more|show less|see more|expand|collapse|minimize|maximize|restore|new tab|home|settings|cancel|zoom in|zoom out|refresh|reload|view|filter|sort|sort by|file|edit|insert|tools|window|help|options|details|overview|general|about|scroll up|scroll down|page up|page down|up|down)( menu)?$/;
 
 const SELECTABLE = new Set([
-  ...['edit', 'combobox', 'document', 'text', 'tab', 'treeitem', 'listitem', 'link', 'dataitem'],
-  ...['headeritem', 'list', 'tree', 'table', 'datagrid'],
+  ...['edit', 'combobox', 'text', 'tab', 'treeitem', 'listitem', 'link', 'dataitem', 'headeritem'],
 ]);
 const TYPEABLE = new Set(['edit', 'document', 'combobox']);
 
@@ -94,7 +108,10 @@ const SAFE_HOTKEYS = new Set([
 const plain = (text: string) =>
   text
     .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
+    // Accents, and invisible characters that can hide a word.
+    .replace(/[\p{M}\p{Cf}]/gu, '')
+    // "btnSend" is two words.
+    .replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
     .replace(/[&_]/g, ' ')
     .replace(/\s+/g, ' ')
     .toLowerCase()
@@ -103,7 +120,7 @@ const plain = (text: string) =>
 export const hotkeyName = (keys: readonly string[]) => keys.join('+');
 
 function nameRisk(name: string): Risk | null {
-  for (const [words, reason] of CRITICAL_WORDS) if (words.test(name)) return critical(reason);
+  for (const [pattern, reason] of CRITICAL_WORDS) if (pattern.test(name)) return critical(reason);
   // The word lists cannot judge other scripts.
   if (/[^\p{Script=Latin}\p{Script=Common}]/u.test(name)) {
     return unclear('Link cannot tell what this does.');
@@ -116,24 +133,31 @@ function clickRisk(action: Action, element: UiElement | null): Risk {
   const name = plain(element.name);
   const risk = nameRisk(name);
   if (risk) return risk;
+  if (isTerminalName(element.name)) {
+    return critical('This may open a terminal, which can run commands.');
+  }
   if (!name) return unclear('This item has no name, so Link cannot tell what it does.');
   if (action.type === 'right_click') return SAFE;
   if (action.type === 'double_click' && !TYPEABLE.has(element.role)) {
     return unclear('Double-clicking may open or run this.');
   }
   if (SELECTABLE.has(element.role)) return SAFE;
-  const words = name.replace(/\s*\(.*\)$/, '').replace(/\s+(ctrl|alt|shift|cmd)\+.*$/, '');
-  if (['button', 'menuitem', 'splitbutton'].includes(element.role) && NAVIGATION.test(words)) {
+  const label = name.replace(/\s*\(.*\)$/, '').replace(/\s+(ctrl|alt|shift|cmd)\+.*$/, '');
+  if (['button', 'menuitem', 'splitbutton'].includes(element.role) && NAVIGATION.test(label)) {
     return SAFE;
   }
   return unclear('Link is not sure what this does.');
 }
 
-function hotkeyRisk(keys: readonly string[], terminal: boolean): Risk {
+function hotkeyRisk(keys: readonly string[], terminal: boolean, focused: UiElement | null): Risk {
   const name = hotkeyName(keys);
   if (terminal && keys.includes('enter')) return critical('This runs a command in a terminal.');
   if (keys.includes('delete') || name === 'meta+backspace') {
     return critical('This may delete something.');
+  }
+  // Enter and Space press whatever has focus. In a text box they only write.
+  if (['enter', 'space'].includes(name) && focused && !TYPEABLE.has(focused.role)) {
+    return nameRisk(plain(focused.name)) ?? unclear('This presses the item that has focus.');
   }
   if (keys.length > 1 && keys.includes('enter')) {
     return critical('This often sends a message or submits a form.');
@@ -159,15 +183,16 @@ function assess(input: JudgeInput): Risk {
         : (nameRisk(plain(action.name)) ?? SAFE);
     case 'type':
       if (terminal) return critical('This types into a terminal, which can run commands.');
-      if (/[\r\n]/.test(action.text)) {
-        return unclear('The text has line breaks, and Enter may send or submit it.');
+      // Enter can send, and Tab followed by a space can press a button.
+      if (/[\p{Cc}\u2028\u2029]/u.test(action.text)) {
+        return unclear('The text has line breaks or tabs, which may press buttons.');
       }
       if (!element || !TYPEABLE.has(element.role)) {
         return unclear('Link cannot tell where this text will go.');
       }
       return SAFE;
     case 'hotkey':
-      return hotkeyRisk(action.keys, terminal);
+      return hotkeyRisk(action.keys, terminal, element);
     case 'click':
     case 'double_click':
     case 'right_click':
@@ -176,7 +201,12 @@ function assess(input: JudgeInput): Risk {
       }
       return clickRisk(action, element);
     case 'drag':
-      return unclear('Dragging may move or change something.');
+      return (
+        [element, input.second?.element]
+          .map((item) => (item ? nameRisk(plain(item.name)) : null))
+          .find((risk) => risk?.level === 'critical') ??
+        unclear('Dragging may move or change something.')
+      );
     default:
       return unclear('Link is not sure what this does.');
   }
@@ -190,6 +220,11 @@ export function judge(input: JudgeInput): Verdict {
   if (isPassive(action)) return { kind: 'allow' };
   if (input.guide || input.mode === 'guide_only') {
     return { kind: 'deny', reason: 'Link only points and explains in guide mode.' };
+  }
+
+  // Any other spelling could slip past the rules for shortcuts below.
+  if (action.type === 'hotkey' && normalizeKeys(action.keys)?.join(' ') !== action.keys.join(' ')) {
+    return { kind: 'deny', reason: 'Link does not know that shortcut.' };
   }
 
   if ('name' in action) {

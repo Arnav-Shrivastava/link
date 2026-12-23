@@ -3,6 +3,7 @@ import type { Rect } from '../../shared/geometry';
 import type { Snapshot } from '../../shared/ui-tree';
 import { addUsage, type TokenUsage } from '../core/prices';
 import type { PlatformAdapter } from '../platform/adapter';
+import { normalizeKeys } from '../fast-path/keys';
 import { HelperError } from '../platform/helper-client';
 import { isBlockedWindow } from '../safety/apps';
 import type { AgentTask, RunAgent } from '../task/controller';
@@ -27,6 +28,15 @@ interface Observation {
   image: PreparedImage;
 }
 
+const BLOCKED = 'This app is on your blocked list, so Link will not look at it.';
+
+/** Gives a shortcut its one standard spelling, or null if it is not a real one. */
+function standard(action: Action | null | undefined): Action | null {
+  if (action?.type !== 'hotkey') return action ?? null;
+  const keys = normalizeKeys(action.keys);
+  return keys && { ...action, keys };
+}
+
 /** What the user would notice changing. IDs and positions are left out. */
 const digest = (snapshot: Snapshot) =>
   JSON.stringify([
@@ -34,6 +44,10 @@ const digest = (snapshot: Snapshot) =>
     snapshot.window.title,
     snapshot.elements.map((item) => [item.role, item.name, item.value, item.focused, item.enabled]),
   ]);
+
+/** For guide mode: clocks, counters and other plain text change without the user doing anything. */
+const guideDigest = (snapshot: Snapshot) =>
+  digest({ ...snapshot, elements: snapshot.elements.filter((item) => item.role !== 'text') });
 
 const changed = (before: Observation | null, after: Observation | null) =>
   !before ||
@@ -60,14 +74,18 @@ export function createAgent(options: AgentOptions): RunAgent {
     const window = await adapter.getActiveWindow();
     if (!window) return null;
     // Checked before capturing, so a blocked app is never sent anywhere.
-    if (isBlockedWindow(window, task.settings.blockedApps)) {
-      throw new Error('This app is on your blocked list, so Link will not look at it.');
-    }
+    const { blockedApps } = task.settings;
+    if (isBlockedWindow(window, blockedApps)) throw new Error(BLOCKED);
     if (window.elevated) {
       throw new Error('This window runs as administrator, so Link will not work in it.');
     }
     const snapshot = await adapter.readUiTree(window.handle);
     const { png, bounds } = await adapter.captureWindow(window.handle);
+    // A page can change into a blocked one while Link is looking.
+    const now = await adapter.getActiveWindow();
+    if ([snapshot.window, now].some((item) => item && isBlockedWindow(item, blockedApps))) {
+      throw new Error(BLOCKED);
+    }
     const image = options.prepareImage(png);
     return { snapshot, image, frame: { width: image.width, height: image.height, bounds } };
   }
@@ -167,7 +185,7 @@ export function createAgent(options: AgentOptions): RunAgent {
       // The user moved the mouse or changed their mind meanwhile, so this answer is out of date.
       if ((await session.checkpoint()) || session.hasAdditions()) continue;
 
-      const action = reply.step && toDesktop(reply.step.action, seen?.frame ?? null);
+      const action = standard(reply.step && toDesktop(reply.step.action, seen?.frame ?? null));
       if (!action || (session.guide && !isPassive(action))) {
         steps.push('Your last reply was not a valid step.');
         if (++invalid >= 2) throw new Error('The model did not give a usable answer. Try again.');
@@ -256,7 +274,7 @@ export function createAgent(options: AgentOptions): RunAgent {
     while (!task.session.signal.aborted) {
       await task.session.sleep(1200);
       const now = await observe(task).catch(() => null);
-      yield !!now && digest(now.snapshot) !== digest(before.snapshot);
+      yield !!now && guideDigest(now.snapshot) !== guideDigest(before.snapshot);
     }
   }
   function watchForChange(task: AgentTask, before: Observation): () => Promise<string> {

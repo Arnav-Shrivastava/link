@@ -43,3 +43,7 @@
 ## 011: CI runners are administrators, so window tests are skipped there
 
 2026-12-23. GitHub's Windows runners run elevated and Link refuses elevated windows. The tests do not get a bypass: on an elevated machine they check the refusal instead, and the window tests run on a normal PC.
+
+## 012: "Approve risky actions" trusts names that apps give their buttons
+
+2026-12-23. The judge reads the live name and role of an item, never the model's explanation. A hostile page can still call a dangerous link "Read more". That is why approving every action is the default, and why the README says so.

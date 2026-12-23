@@ -2,6 +2,10 @@ import type { WindowInfo } from '../../shared/ui-tree';
 
 /** Always blocked: Link neither looks at these nor acts in them. Settings can only add more. */
 const PASSWORD_MANAGERS = [
+  'password manager',
+  'credential manager',
+  'authenticator',
+  'authy',
   '1password',
   'bitwarden',
   'dashlane',
@@ -54,7 +58,7 @@ const clean = (text: string) => text.normalize('NFKC').toLowerCase().trim();
 export function isBlockedName(name: string, extra: readonly string[]): boolean {
   const text = clean(name);
   return (
-    text === 'passwords' ||
+    /^passwords\b/.test(text) ||
     PASSWORD_MANAGERS.some((entry) => text.includes(entry)) ||
     extra.some((entry) => text.includes(clean(entry))) ||
     BANKING.test(text)
