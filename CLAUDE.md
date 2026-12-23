@@ -17,7 +17,10 @@ Electron, strict TypeScript, React, Vite (electron-vite), Tailwind, Framer Motio
 - `tests/unit/`, `tests/e2e/smoke.mjs`
 - `native/windows/`: C# helper, built to `native/dist/`
 - `tests/helper/`: drives the real helper against a real window
-- Planned: `native/macos/`, `site/`
+- `native/macos/`: Swift helper, compiled by CI
+- `src/main/agent/`: model client, prompt, agent loop
+- `config/prices.json`: editable model prices
+- Planned: `site/`
 
 ## Commands
 
@@ -27,7 +30,7 @@ Electron, strict TypeScript, React, Vite (electron-vite), Tailwind, Framer Motio
 - `sh scripts/check-all.sh`: all of the above plus build and smoke test, side by side
 - `node tests/e2e/hotkey.mjs`: Windows only, presses the real hotkey
 - `npm run build:helper`: build the native helper (needs the .NET 10 SDK)
-- `npm run test:helper`, `node tests/e2e/fast-path.mjs`: Windows only, move the real mouse and keyboard; do not touch the PC. `LINK_TEST_MODEL` adds the voice test
+- `npm run test:helper`, `node tests/e2e/{fast-path,smart-path}.mjs`: Windows only, move the real mouse and keyboard; do not touch the PC. `LINK_TEST_MODEL` adds the voice test
 - `npm run icons`: redraw icons from `build/mark.mjs`
 - `npm run build && npm run smoke`: build, launch the app, check its security settings
 

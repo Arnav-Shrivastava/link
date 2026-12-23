@@ -39,3 +39,7 @@
 ## 010: Moonshine Tiny through sherpa-onnx
 
 2026-12-23. MIT licensed, 44 MB, and about 20 ms for a short command here. Files are pinned to a revision and checked by SHA-256.
+
+## 011: CI runners are administrators, so window tests are skipped there
+
+2026-12-23. GitHub's Windows runners run elevated and Link refuses elevated windows. The tests do not get a bypass: on an elevated machine they check the refusal instead, and the window tests run on a normal PC.

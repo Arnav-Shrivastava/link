@@ -2,7 +2,7 @@
 
 A voice and text desktop agent for Windows and macOS. Ask for something, see what Link is about to do, and approve it.
 
-> **Early development.** Simple typed and spoken commands work on Windows. Requests that need AI do not work yet. See [progress](docs/PROGRESS.md) and the [plan](PLAN.md).
+> **Early development.** Simple typed and spoken commands work on Windows. Requests that need AI are built and tested against a stand-in for OpenAI, not yet against the real service. See [progress](docs/PROGRESS.md) and the [plan](PLAN.md).
 
 ## Build from source
 

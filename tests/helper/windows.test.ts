@@ -12,6 +12,11 @@ const create = (owner: number) =>
     openPermission: () => Promise.resolve(),
   });
 
+// CI runners are administrators, so there the helper must refuse this same window.
+const probe = create(process.pid);
+const elevated = await probe.isElevated();
+probe.dispose();
+
 let fixture: Fixture;
 let adapter: HelperAdapter;
 let window: WindowInfo;
@@ -33,6 +38,7 @@ beforeAll(async () => {
   const found = (await adapter.listWindows()).find((item) => item.title === 'Link test window');
   if (!found) throw new Error('The test window is not listed');
   window = found;
+  if (elevated) return;
   await adapter.focusWindow(window.handle);
   tree = await adapter.readUiTree(window.handle);
 }, 30_000);
@@ -42,7 +48,20 @@ afterAll(async () => {
   fixture.close();
 });
 
-describe('reading', () => {
+describe.runIf(elevated)('an administrator window', () => {
+  it('is reported as elevated and refused', async () => {
+    expect(window.elevated).toBe(true);
+    await adapter.watch('escape');
+    const refused = { code: 'blocked_elevated_window' };
+    const { handle, bounds } = window;
+    const point = { x: bounds.x + 80, y: bounds.y + 155 };
+    await expect(adapter.focusWindow(handle)).rejects.toMatchObject(refused);
+    await expect(adapter.click(handle, point, 'left', 1)).rejects.toMatchObject(refused);
+    expect(fixture.lines.some((line) => line.startsWith('clicked:'))).toBe(false);
+  });
+});
+
+describe.skipIf(elevated)('reading', () => {
   it('describes the window and its elements', async () => {
     expect((await adapter.getActiveWindow())?.handle).toBe(window.handle);
     expect(window.elevated).toBe(false);
@@ -57,7 +76,9 @@ describe('reading', () => {
     expect(shot.png.readUInt32BE(16)).toBe(shot.bounds.width);
     expect(shot.png.readUInt32BE(20)).toBe(shot.bounds.height);
   });
+});
 
+describe('apps', () => {
   it('lists installed apps', async () => {
     expect((await adapter.listApps()).map((app) => app.name)).toContain('Notepad');
   });
@@ -69,7 +90,7 @@ describe('reading', () => {
   });
 });
 
-describe('acting', () => {
+describe.skipIf(elevated)('acting', () => {
   it('refuses all input while nobody is watching for Esc', async () => {
     await adapter.watch('off');
     await expect(
@@ -122,7 +143,7 @@ describe('acting', () => {
   });
 });
 
-describe('interruptions', () => {
+describe.skipIf(elevated)('interruptions', () => {
   it('Esc stops typing part way and locks input until it is armed again', async () => {
     const reasons: string[] = [];
     adapter.onInterrupt((reason) => reasons.push(reason));
