@@ -1,5 +1,6 @@
 import { join } from 'node:path';
-import { app, shell, systemPreferences } from 'electron';
+import { app, screen, shell, systemPreferences } from 'electron';
+import type { Rect } from '../../shared/geometry';
 import type { PermissionName } from '../../shared/ipc';
 import type { PlatformAdapter } from './adapter';
 import { HelperAdapter } from './helper-adapter';
@@ -28,6 +29,10 @@ const MAC_PANES: Record<PermissionName, string> = {
   screen_recording: 'Privacy_ScreenCapture',
   microphone: 'Privacy_Microphone',
 };
+
+/** Converts adapter coordinates to the units of Electron's windows. macOS uses the same for both. */
+export const toWindowUnits = (rect: Rect): Rect =>
+  mac ? rect : screen.screenToDipRect(null, rect);
 
 function helperPath(): string {
   const file = mac ? 'link-helper' : 'link-helper.exe';

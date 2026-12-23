@@ -94,3 +94,14 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Marks sit on top of any app, so they carry their own contrast on light and dark screens. */
+.overlay-ring {
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 0.9),
+    inset 0 0 0 2px rgb(255 255 255 / 0.9),
+    0 4px 18px rgb(0 0 0 / 0.35);
+}
+.overlay-halo {
+  filter: drop-shadow(0 3px 8px rgb(0 0 0 / 0.35));
+}

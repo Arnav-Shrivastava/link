@@ -1,7 +1,9 @@
 import { join } from 'node:path';
 import { BrowserWindow, screen, type BrowserWindowConstructorOptions } from 'electron';
 import type { PushEvents, WindowRole } from '../../shared/ipc';
-import type { TaskScreen } from '../task/controller';
+import type { Rect } from '../../shared/geometry';
+import type { MarkAction, TaskScreen } from '../task/controller';
+import { Overlays } from './overlays';
 import { pageUrl } from './pages';
 
 const PILL_WIDTH = 680;
@@ -11,6 +13,10 @@ const PILL_HEIGHT = 84;
 export class Windows implements TaskScreen {
   readonly #byRole = new Map<WindowRole, BrowserWindow>();
   readonly #loading = new Map<WindowRole, Promise<void>>();
+  readonly #overlays = new Overlays(
+    (bounds) => this.#createOverlay(bounds),
+    () => this.get('pill')?.moveTop(),
+  );
   #quitting = false;
 
   prepareToQuit(): void {
@@ -21,7 +27,7 @@ export class Windows implements TaskScreen {
     for (const [role, window] of this.#byRole) {
       if (!window.isDestroyed() && window.webContents.id === webContentsId) return role;
     }
-    return null;
+    return this.#overlays.owns(webContentsId) ? 'overlay' : null;
   }
 
   get(role: WindowRole): BrowserWindow | null {
@@ -34,7 +40,39 @@ export class Windows implements TaskScreen {
   }
 
   #create(role: WindowRole, options: BrowserWindowConstructorOptions): BrowserWindow {
-    const window = new BrowserWindow({
+    const window = this.#open(options);
+    this.#byRole.set(role, window);
+    this.#loading.set(role, window.loadURL(pageUrl(role)));
+    window.on('closed', () => {
+      if (this.#byRole.get(role) === window) this.#byRole.delete(role);
+    });
+    return window;
+  }
+
+  #createOverlay(bounds: Rect): { window: BrowserWindow; loaded: Promise<void> } {
+    const window = this.#open({
+      ...bounds,
+      frame: false,
+      transparent: true,
+      hasShadow: false,
+      resizable: false,
+      movable: false,
+      focusable: false,
+      fullscreenable: false,
+      skipTaskbar: true,
+      enableLargerThanScreen: true,
+    });
+    // Above everything, but clicks go to whatever is underneath.
+    window.setAlwaysOnTop(true, 'screen-saver');
+    window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    window.setIgnoreMouseEvents(true);
+    window.setContentProtection(true);
+    window.setBounds(bounds);
+    return { window, loaded: window.loadURL(pageUrl('overlay')) };
+  }
+
+  #open(options: BrowserWindowConstructorOptions): BrowserWindow {
+    return new BrowserWindow({
       show: false,
       title: 'Link',
       autoHideMenuBar: true,
@@ -49,12 +87,6 @@ export class Windows implements TaskScreen {
         backgroundThrottling: false,
       },
     });
-    this.#byRole.set(role, window);
-    this.#loading.set(role, window.loadURL(pageUrl(role)));
-    window.on('closed', () => {
-      if (this.#byRole.get(role) === window) this.#byRole.delete(role);
-    });
-    return window;
   }
 
   createPill(): BrowserWindow {
@@ -111,6 +143,7 @@ export class Windows implements TaskScreen {
   }
 
   setWorking(working: boolean): void {
+    if (working) this.#overlays.prepare();
     const pill = this.get('pill');
     if (!pill) return;
     // Clicking Approve must not take focus from the app, or its open menus would close.
@@ -131,15 +164,18 @@ export class Windows implements TaskScreen {
     }
   }
 
-  // The overlay arrives with milestone 4.
-  pointAt(): Promise<void> {
-    return Promise.resolve();
+  pointAt(bounds: Rect): Promise<void> {
+    return this.#overlays.pointAt(bounds);
   }
-  annotate(): Promise<void> {
-    return Promise.resolve();
+  annotate(action: MarkAction, bounds: Rect): Promise<void> {
+    return this.#overlays.annotate(action, bounds);
   }
-  highlight(): void {}
-  clear(): void {}
+  highlight(bounds: Rect, critical: boolean): void {
+    this.#overlays.highlight(bounds, critical);
+  }
+  clear(): void {
+    this.#overlays.clear();
+  }
 
   setPillHeight(height: number): void {
     const pill = this.get('pill');

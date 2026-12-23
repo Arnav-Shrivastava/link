@@ -3,14 +3,16 @@
 ## Done
 
 - Milestone 0, scaffold: sandboxed Electron window, shared action and helper schemas, `PlatformAdapter` interface, unit tests, smoke test, CI for Windows and macOS, commit hook.
+- Milestone 1, shell: command pill, tray, hotkeys, settings, onboarding, encrypted key. A real Ctrl+Space press was tested.
 - Milestone 2, fast path: Windows helper, safety judge and actor, Esc and mouse interruption, local typed commands, push-to-talk with a checksum-verified local model, optional OpenAI transcription. Run on this PC: 11 helper tests, and an end-to-end run that typed, scrolled by a synthetic voice, and stopped with a real Esc.
 - Milestone 3, smart path: agent loop on the Responses API with one strict action per step, change checks, limits, usage and cost. Run on this PC with a stand-in for OpenAI: typed and clicked in a real window, skipped a send, and stopped with a real Esc.
 - macOS helper in Swift. CI compiles it and checks its protocol and refusals only.
+- Milestone 4, overlay and guide mode: click-through marks and pointer on each display, guide mode with Next step and change detection. Run on this PC: marks reach the screen, stay out of screenshots, and guide mode never touches the window.
 
 ## Next
 
-1. Milestone 4: overlay, pointer and guide mode.
-2. Milestone 5: attack the safety rules and fix what breaks.
+1. Milestone 5: attack the safety rules and fix what breaks.
+2. Milestone 6: polish every screen.
 
 ## Not verified
 

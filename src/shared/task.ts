@@ -1,4 +1,4 @@
-import type { Rect } from './geometry';
+import type { Point, Rect } from './geometry';
 
 export type TaskStatus =
   | 'idle'
@@ -67,7 +67,8 @@ export function isRunning(status: TaskStatus): boolean {
 }
 
 export interface OverlayMark {
-  shape: 'pointer' | 'box' | 'circle' | 'arrow';
+  /** `none` shows only the label, next to the pointer. */
+  shape: 'none' | 'box' | 'circle' | 'arrow';
   /** In overlay window coordinates. */
   rect: Rect;
   label: string | null;
@@ -76,4 +77,6 @@ export interface OverlayMark {
 
 export interface OverlayView {
   marks: OverlayMark[];
+  /** Link's own pointer. The user's mouse is separate. */
+  pointer: Point | null;
 }
