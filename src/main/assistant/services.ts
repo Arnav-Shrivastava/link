@@ -15,6 +15,9 @@ import type { HistoryEntry, RunAgent } from '../task/controller';
 import { Taint, ToolRunner } from '../tools/runner';
 import type { Tool } from '../tools/tool';
 import type { Handlers } from '../ui/ipc';
+import { createChecks, type ChecksOptions } from '../developer/checks';
+import { Extensions } from '../extensions/extensions';
+import { createRoutines } from '../routines/routines';
 import { createFiles } from '../files/files';
 import { createHub } from '../integrations/hub';
 import { knowledgeTools, type KnowledgeOptions } from '../knowledge/tools';
@@ -45,6 +48,7 @@ export interface ServiceOptions {
   readPdf: (data: Uint8Array) => Promise<string[]>;
   /** Folders with Link's own data, which stay closed to the file tools. */
   privateFolders: string[];
+  runCommand: ChecksOptions['run'];
   testServer: string | null;
   /** Asks where to save, and writes the file. */
   saveFile: (name: string, content: string) => Promise<void>;
@@ -130,8 +134,23 @@ export async function createServices(options: ServiceOptions) {
       settings: options.settings,
     }),
   ];
-  const tools = (): Tool[] => [...fixed, ...files.tools(), ...hub.tools()];
+  const checks = createChecks({
+    store,
+    onChange: changed,
+    pickFolder: options.pickFolder,
+    run: options.runCommand,
+  });
+  const extensions = new Extensions(hub.secrets, changed);
+  await extensions.load();
+  const tools = (): Tool[] => [
+    ...fixed,
+    ...files.tools(),
+    ...hub.tools(),
+    ...checks.tools(),
+    ...extensions.tools(),
+  ];
   const runner = new ToolRunner({ tools, settings: options.settings, log: activity });
+  const routines = createRoutines(store, () => runner, changed);
 
   /** Today's events for the brief. Runs in the background, so the gate allows reading only. */
   const agenda = async (): Promise<string[]> => {
@@ -176,6 +195,9 @@ export async function createServices(options: ServiceOptions) {
     plan: planning.planner.view,
     files: files.files.view,
     connections: hub.view(),
+    projects: checks.view(),
+    extensions: extensions.view,
+    routines: routines.view(),
     study: { decks: study.study.decks, progress: study.study.progress },
     spend: spend.view,
   });
@@ -186,6 +208,9 @@ export async function createServices(options: ServiceOptions) {
     ...files.handlers,
     ...study.handlers,
     ...hub.handlers,
+    ...checks.handlers,
+    ...routines.handlers,
+    ...extensions.handlers,
     'assistant:get': view,
     'activity:get': () => activity.list(),
     'activity:clear': () => {
@@ -205,13 +230,17 @@ export async function createServices(options: ServiceOptions) {
     runner,
     handlers,
     addHistory,
+    routines: routines.view,
     /** Carries out a clear command without the model. The gate still checks it. */
     localCommand: (text: string): RunAgent | null => {
+      const routine = routines.command(text);
+      if (routine) return routine;
       const call = parseAssistantCommand(text, new Date());
       return call && runDirect(runner, call);
     },
     start: () => {
       planning.planner.start();
+      extensions.start();
     },
     settingsChanged: () => {
       planning.planner.tick();
@@ -228,6 +257,7 @@ export async function createServices(options: ServiceOptions) {
       }),
     dispose: () => {
       planning.planner.stop();
+      extensions.dispose();
       store.close();
     },
   };

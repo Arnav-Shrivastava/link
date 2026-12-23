@@ -123,5 +123,5 @@ export async function createHub(options: HubOptions) {
     },
   } satisfies Partial<Handlers>;
 
-  return { google, tools, view, handlers };
+  return { google, secrets, tools, view, handlers };
 }

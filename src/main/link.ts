@@ -23,6 +23,7 @@ import { writeFileAtomic } from './core/json-file';
 import { errorText } from './core/redact';
 import { SettingsStore } from './core/settings-store';
 import { createAdapter, platformDefaults } from './platform';
+import { runCommand } from './platform/run-command';
 import { readPdf } from './study/read-pdf';
 import { SpeechService } from './speech/service';
 import { TaskController } from './task/controller';
@@ -125,6 +126,7 @@ export async function startLink(): Promise<void> {
     readPdf,
     privateFolders: [app.getPath('userData')],
     testServer,
+    runCommand,
     saveFile: async (name, content) => {
       const window = windows.get('settings');
       const options = { defaultPath: join(app.getPath('documents'), name) };
@@ -156,6 +158,9 @@ export async function startLink(): Promise<void> {
     macKeys: platformDefaults.macKeys,
     addHistory: services.addHistory,
     localCommand: services.localCommand,
+    onQuiet: () => {
+      windows.push('quiet', null, ['pill']);
+    },
     onChange: (view) => {
       windows.push('task', view, ['pill', 'settings']);
     },
@@ -261,6 +266,13 @@ export async function startLink(): Promise<void> {
       await windows.showPill(false);
       return tasks.submit(text, false);
     },
+    'routine:run': async (id) => {
+      const routine = services.routines().find((item) => item.id === id);
+      if (!routine) return { ok: false, message: 'That routine is gone.' };
+      await windows.showPill(false);
+      return tasks.submit(`Start ${routine.name}`, false);
+    },
+    'speech:speaking': (speaking) => tasks.setSpeaking(speaking),
     'source:open': async (url) => {
       const cited = [
         ...tasks.view.sources,

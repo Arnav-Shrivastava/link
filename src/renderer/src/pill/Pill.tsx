@@ -9,6 +9,7 @@ import { Approval } from './Approval';
 import { usePill } from './store';
 import { Timeline } from './Timeline';
 import { usePushToTalk } from './use-push-to-talk';
+import { useSpeech } from './use-speech';
 
 const STATUS: Record<TaskStatus | 'listening', { label: string; tone: string; busy?: boolean }> = {
   idle: { label: 'Ready', tone: 'bg-muted' },
@@ -47,7 +48,13 @@ export function Pill() {
     },
     [guide],
   );
-  const { press } = usePushToTalk((words) => void submit(words, true));
+  const { speaking, quiet } = useSpeech(task);
+  const talk = usePushToTalk((words) => void submit(words, true));
+  const press = useCallback(() => {
+    // Talking over an answer stops it.
+    quiet();
+    talk.press();
+  }, [quiet, talk]);
 
   useEffect(
     () =>
@@ -117,6 +124,7 @@ export function Pill() {
             value={text}
             maxLength={2000}
             onChange={(event) => {
+              quiet();
               setText(event.target.value);
             }}
             aria-label="Your request"
@@ -124,7 +132,7 @@ export function Pill() {
               listening
                 ? 'Listening. Let go when you finish.'
                 : task.status === 'asking'
-                  ? 'Type your answer'
+                  ? 'Type your answer, or hold the microphone'
                   : running
                     ? 'Change direction'
                     : guide
@@ -155,7 +163,17 @@ export function Pill() {
             <Icon name="guide" size={15} />
             Show me how
           </button>
-          {running && !text ? (
+          {speaking && !text && !running ? (
+            <button
+              type="button"
+              aria-label="Stop reading aloud"
+              title="Stop reading aloud (Esc)"
+              onClick={quiet}
+              className={`${iconButton} text-accent hover:bg-raised`}
+            >
+              <Icon name="stop" />
+            </button>
+          ) : running && !text ? (
             <button
               type="button"
               aria-label="Stop"

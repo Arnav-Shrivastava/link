@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, parse } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createFiles } from '../../src/main/files/files';
 import { refuseFolder } from '../../src/main/files/guard';
@@ -47,10 +47,13 @@ function setup() {
 
 describe('choosing folders', () => {
   it('refuses drives, system folders and Link’s own data', () => {
-    expect(refuseFolder(process.cwd().slice(0, 3), [])).toMatch(/whole drive/);
+    expect(refuseFolder(parse(process.cwd()).root, [])).toMatch(/whole drive/);
     expect(refuseFolder(inbox, [inbox])).toMatch(/own data/);
     expect(refuseFolder(base, [inbox])).toMatch(/own data/);
     expect(refuseFolder(inbox, [])).toBeNull();
+    // The same folder, reached through a link, is still Link's own.
+    symlinkSync(inbox, join(base, 'alias'), 'junction');
+    expect(refuseFolder(inbox, [join(base, 'alias')])).toMatch(/own data/);
   });
 
   it('offers no tools until there is a folder', () => {

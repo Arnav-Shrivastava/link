@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { link } from '../ui/link';
 import { Microphone } from './microphone';
 import { usePill } from './store';
@@ -68,5 +68,5 @@ export function usePushToTalk(onText: (text: string) => void) {
     };
   }, [release]);
 
-  return { press };
+  return useMemo(() => ({ press }), [press]);
 }

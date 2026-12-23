@@ -1,3 +1,4 @@
+import type { Routine } from './routines';
 import type { Source } from './task';
 
 /** The pages of the main window. */
@@ -6,6 +7,7 @@ export const PAGES = [
   'Chat',
   'Memory',
   'Study',
+  'Routines',
   'Integrations',
   'Activity',
   'Settings',
@@ -122,6 +124,25 @@ export interface ConnectionsView {
   home: { state: Connection };
 }
 
+export interface ProjectView {
+  id: string;
+  name: string;
+  path: string;
+  /** `changed` means that the script is no longer what the user approved. */
+  commands: { id: string; command: string; changed: boolean }[];
+  suggestions: string[];
+}
+
+export interface ExtensionView {
+  id: string;
+  name: string;
+  from: string;
+  on: boolean;
+  connecting: boolean;
+  problem: string | null;
+  tools: { name: string; description: string; state: 'allowed' | 'off' | 'changed' }[];
+}
+
 /** Everything the main window shows, apart from settings. Sent whole on each change. */
 export interface AssistantView {
   /** Set when saved data cannot be opened. */
@@ -131,6 +152,9 @@ export interface AssistantView {
   plan: PlanView;
   files: FilesView;
   connections: ConnectionsView;
+  projects: ProjectView[];
+  extensions: ExtensionView[];
+  routines: Routine[];
   study: { decks: DeckView[]; progress: string | null };
   spend: { todayUsd: number; monthUsd: number };
 }

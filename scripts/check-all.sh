@@ -10,7 +10,7 @@ run lint-ui npx eslint src/renderer src/preload src/shared
 run lint-rest npx eslint . --ignore-pattern 'src/**'
 run format npx prettier --check .
 run test npx vitest run
-run app sh -c 'npx electron-vite build && { node tests/e2e/pages.mjs & pages=$!; node tests/e2e/tools.mjs & tools=$!; node tests/e2e/smoke.mjs; smoke=$?; wait $pages; pages=$?; wait $tools && [ $pages$smoke = 00 ]; }'
+run app sh -c 'npx electron-vite build && { node tests/e2e/pages.mjs & pages=$!; node tests/e2e/tools.mjs & tools=$!; node tests/e2e/extras.mjs & extras=$!; node tests/e2e/smoke.mjs; smoke=$?; wait $pages; pages=$?; wait $tools && wait $extras && [ $pages$smoke = 00 ]; }'
 wait
 status=0
 for name in $names; do
@@ -18,6 +18,6 @@ for name in $names; do
   echo "$name: exit $code"
   if [ "$code" != 0 ]; then status=1; tail -45 "$dir/$name.log" | cut -c1-300; fi
 done
-grep -E 'Tests |passed' "$dir/test.log" "$dir/app.log" | sed "s|$dir/||"
+grep -E 'Tests |passed|Esc silenced|no local voice' "$dir/test.log" "$dir/app.log" | sed "s|$dir/||"
 rm -r "$dir"
 exit $status

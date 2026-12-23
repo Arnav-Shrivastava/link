@@ -1,4 +1,4 @@
-import { lstatSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, realpathSync } from 'node:fs';
 import { basename, dirname, extname, join, normalize, parse, relative, sep } from 'node:path';
 
 export interface Folder {
@@ -11,8 +11,9 @@ export interface Folder {
 /** Files that hold secrets. Link does not list, read or move them. */
 const SECRET =
   /^(\.|id_(rsa|dsa|ecdsa|ed25519)|credentials?\b|secrets?\b|passwords?\b|wallet\.dat)|\.(pem|key|pfx|p12|kdbx?|ppk|jks|keystore|ovpn|rdp|1pux|agilekeychain)$/i;
+/** On macOS, /private/var/folders holds each user's own temporary files, not the system's. */
 const SYSTEM =
-  /^([a-z]:)?[\\/](windows|program files( \(x86\))?|programdata|system|library|usr|bin|sbin|etc|var|private|applications)([\\/]|$)/i;
+  /^([a-z]:)?[\\/](?!private\/var\/folders\/)(windows|program files( \(x86\))?|programdata|system|library|usr|bin|sbin|etc|var|private|applications)([\\/]|$)/i;
 
 export const isSecret = (name: string): boolean => SECRET.test(name);
 
@@ -23,7 +24,8 @@ export function refuseFolder(path: string, forbidden: readonly string[]): string
   if (SYSTEM.test(real)) return 'Link does not work in system folders.';
   if (isSecret(basename(real))) return 'This looks like a folder for secrets.';
   const inside = (parent: string, child: string) => (child + sep).startsWith(parent + sep);
-  if (forbidden.some((item) => inside(item, real) || inside(real, item))) {
+  const own = forbidden.filter((item) => existsSync(item)).map((item) => realpathSync(item));
+  if (own.some((item) => inside(item, real) || inside(real, item))) {
     return 'This folder holds Link’s own data. Choose a smaller one.';
   }
   return null;

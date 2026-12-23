@@ -33,6 +33,10 @@ export const settingsSchema = z.strictObject({
   morningBrief: clock.nullable(),
   eveningRecap: clock.nullable(),
   startAtLogin: z.boolean(),
+  /** `voice` speaks an answer only when the request was spoken. */
+  spokenReplies: z.enum(['off', 'voice', 'always']),
+  /** 1 is the normal speed. */
+  speechRate: z.number().min(0.5).max(2),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -59,4 +63,6 @@ export const DEFAULT_SETTINGS: Settings = {
   morningBrief: null,
   eveningRecap: null,
   startAtLogin: false,
+  spokenReplies: 'voice',
+  speechRate: 1,
 };

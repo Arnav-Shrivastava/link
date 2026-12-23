@@ -4,6 +4,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   renameSync,
   rmdirSync,
 } from 'node:fs';
@@ -73,7 +74,9 @@ export class Files {
     return this.#changes.all().sort((a, b) => b.at.localeCompare(a.at))[0] ?? null;
   }
 
-  add(path: string): void {
+  add(picked: string): void {
+    // Links are resolved once, here, so that later comparisons see one form of each path.
+    const path = realpathSync(picked);
     const problem = refuseFolder(path, this.options.forbidden);
     if (problem) throw new Error(problem);
     if (this.#folders.all().some((folder) => folder.path === path)) return;

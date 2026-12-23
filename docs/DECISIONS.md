@@ -103,3 +103,19 @@ The model that reads web pages has no other tools. Its answer comes back as untr
 ## 026: App tests on administrator machines
 
 GitHub's Windows machines run as administrator, where Link refuses every task. The app tests check that refusal there and run the tasks everywhere else.
+
+## 027: Project commands are plain words, approved one at a time
+
+Quotes, pipes, variables and redirection are refused, so a shell has nothing to interpret. Link stores what a script said when it was approved. If `package.json` changes, the command stops working until it is approved again. Every run still needs a click.
+
+## 028: Routines are lists of known steps
+
+A routine holds typed steps, not free text for the model, so it always does the same thing. Each step passes the gate. If one fails, the others still run and Link says what went wrong.
+
+## 029: Answers are read by a voice on this computer
+
+OpenAI's speech models have an end date and would add cost and delay. Link uses only voices marked as local, because browser voices can send text to other companies. Approvals are never read aloud: they have to be read on the screen.
+
+## 030: Extensions always ask
+
+An MCP server describes its own tools, so its descriptions prove nothing. Each tool is allowed one by one and pinned by a fingerprint. If its name, words or input change, the permission ends. Every call is critical and untrusted. A local extension is a program with the user's own rights, and the form says so.

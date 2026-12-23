@@ -1,10 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import type { GOOGLE_ACCESS } from '../../../shared/assistant';
 import type { RequestInput } from '../../../shared/ipc';
-import { fieldStyle, Section } from '../settings/fields';
+import { Section } from '../settings/fields';
 import { Button } from '../ui/button';
 import { Empty, Panel, Rows } from '../ui/card';
 import { link } from '../ui/link';
+import { Extensions } from './Extensions';
+import { Input } from './Input';
+import { Projects } from './Projects';
 import { attempt, useHome } from './store';
 
 type Connect = RequestInput<'service:connect'>;
@@ -16,36 +19,6 @@ const STATE: Record<State, { label: string; tone: string }> = {
   connected: { label: 'Connected', tone: 'bg-accent' },
   expired: { label: 'Reconnect needed', tone: 'bg-warn' },
 };
-
-function Input({
-  label,
-  value,
-  onChange,
-  hidden,
-  placeholder,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  hidden?: boolean;
-  placeholder?: string;
-}) {
-  return (
-    <label className="block text-xs font-semibold">
-      {label}
-      <input
-        type={hidden ? 'password' : 'text'}
-        autoComplete="off"
-        value={value}
-        placeholder={placeholder}
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
-        className={`${fieldStyle} mt-1`}
-      />
-    </label>
-  );
-}
 
 function Service({
   name,
@@ -343,6 +316,8 @@ export function Integrations() {
           <HomeSetup state={connections.home.state} />
         </Rows>
       </Panel>
+      <Projects />
+      <Extensions />
     </Section>
   );
 }

@@ -9,6 +9,7 @@ import { Chat } from './Chat';
 import { Home } from './Home';
 import { Integrations } from './Integrations';
 import { MemoryPage } from './MemoryPage';
+import { Routines } from './Routines';
 import { Study } from './Study';
 import { showPage, useHome } from './store';
 
@@ -23,6 +24,7 @@ export function App() {
     Chat: <Chat />,
     Memory: <MemoryPage />,
     Study: <Study />,
+    Routines: <Routines />,
     Integrations: <Integrations />,
     Activity: <Activity />,
     Settings: <SettingsPage view={settings} />,

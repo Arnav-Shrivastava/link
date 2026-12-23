@@ -9,6 +9,7 @@ import {
   type StudyCard,
   type Page,
 } from './assistant';
+import { routineSchema } from './routines';
 import { settingsPatchSchema, type Settings } from './settings';
 import type { OverlayView, TaskView } from './task';
 
@@ -150,6 +151,48 @@ export const REQUESTS = {
     roles: ['settings'],
     input: z.enum(['google', 'spotify', 'github', 'notion', 'home']),
   },
+  'project:add': { roles: ['settings'], input: nothing },
+  'project:remove': { roles: ['settings'], input: id },
+  'project:approve': {
+    roles: ['settings'],
+    input: z.strictObject({ projectId: id, command: z.string().trim().min(1).max(200) }),
+  },
+  'project:revoke': {
+    roles: ['settings'],
+    input: z.strictObject({ projectId: id, commandId: id }),
+  },
+  'routine:save': {
+    roles: ['settings'],
+    input: routineSchema.extend({ id: id.nullable() }),
+  },
+  'routine:delete': { roles: ['settings'], input: id },
+  'routine:run': { roles: ['settings'], input: id },
+  'extension:add': {
+    roles: ['settings'],
+    input: z.strictObject({
+      name: z.string().trim().min(1).max(60),
+      from: z.discriminatedUnion('kind', [
+        z.strictObject({
+          kind: z.literal('web'),
+          url: z.url().max(500),
+          token: secret.nullable(),
+        }),
+        z.strictObject({
+          kind: z.literal('program'),
+          command: z.string().trim().min(1).max(500),
+          args: z.array(z.string().max(500)).max(30),
+        }),
+      ]),
+    }),
+  },
+  'extension:remove': { roles: ['settings'], input: id },
+  'extension:turn': { roles: ['settings'], input: z.strictObject({ id, on: z.boolean() }) },
+  'extension:allow': {
+    roles: ['settings'],
+    input: z.strictObject({ id, tool: z.string().min(1).max(200), allowed: z.boolean() }),
+  },
+  /** The pill is reading an answer aloud, so Esc has to work even in another app. */
+  'speech:speaking': { roles: ['pill'], input: z.boolean() },
   /** Opens a page that the last answers cite. Any other address is refused. */
   'source:open': { roles: ['pill', 'settings'], input: z.string().max(4000) },
   'speech:install': { roles: ['settings'], input: nothing },
@@ -204,8 +247,18 @@ export interface PushEvents {
   page: Page;
   /** The pill was shown; `listen` asks it to start push-to-talk. */
   shown: { listen: boolean };
+  /** Stop reading aloud. */
+  quiet: null;
 }
-export const PUSH_CHANNELS = ['task', 'settings', 'overlay', 'shown', 'assistant', 'page'] as const;
+export const PUSH_CHANNELS = [
+  'task',
+  'settings',
+  'overlay',
+  'shown',
+  'assistant',
+  'page',
+  'quiet',
+] as const;
 
 type Unsubscribe = () => void;
 

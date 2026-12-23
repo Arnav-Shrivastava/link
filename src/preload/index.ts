@@ -49,13 +49,25 @@ const REQUEST_NAMES = new Set([
   'service:connect',
   'service:reconnect',
   'service:disconnect',
+  'project:add',
+  'project:remove',
+  'project:approve',
+  'project:revoke',
+  'routine:save',
+  'routine:delete',
+  'routine:run',
+  'extension:add',
+  'extension:remove',
+  'extension:turn',
+  'extension:allow',
+  'speech:speaking',
   'source:open',
   'speech:install',
   'speech:remove',
   'permissions:get',
   'permissions:open',
 ]);
-const EVENT_NAMES = new Set(['task', 'settings', 'overlay', 'shown', 'assistant', 'page']);
+const EVENT_NAMES = new Set(['task', 'settings', 'overlay', 'shown', 'assistant', 'page', 'quiet']);
 
 contextBridge.exposeInMainWorld('link', {
   request(name: string, input?: unknown): Promise<unknown> {

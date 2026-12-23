@@ -78,8 +78,8 @@ export interface ControllerOptions {
   runAgent: RunAgent | null;
   /** Finds a request that Link can carry out without the model, such as "timer 5 minutes". */
   localCommand?: (text: string) => RunAgent | null;
-  /** The user pressed Esc, whether or not a task was running. */
-  onEscape?: () => void;
+  /** Stops an answer that is being read aloud. */
+  onQuiet?: () => void;
 }
 
 const OK: Outcome = { ok: true };
@@ -93,6 +93,7 @@ export class TaskController {
   #guideRequested = false;
   #lastEscape = 0;
   #stoppedAt = 0;
+  #speaking = false;
   readonly #actor: Actor;
 
   constructor(private readonly options: ControllerOptions) {
@@ -168,10 +169,26 @@ export class TaskController {
     const samePress = now - this.#lastEscape < SAME_PRESS_MS;
     this.#lastEscape = now;
     if (samePress) return OK;
-    this.options.onEscape?.();
+    if (this.#speaking) {
+      this.setSpeaking(false);
+      this.options.onQuiet?.();
+      // Silence is what this press was for, unless a task is running too.
+      if (!this.#session) return OK;
+    }
     if (this.#session) this.stop();
     else if (now - this.#stoppedAt < TWICE_MS || !isRunning(this.#view.status)) {
       this.options.screen.hidePill();
+    }
+    return OK;
+  }
+
+  /** Keeps Esc working in every app while an answer is read aloud. */
+  setSpeaking(speaking: boolean): Outcome {
+    if (this.#speaking === speaking) return OK;
+    this.#speaking = speaking;
+    // A running task watches for Esc itself.
+    if (!this.#session) {
+      void this.options.adapter.watch(speaking ? 'escape' : 'off').catch(() => undefined);
     }
     return OK;
   }
@@ -243,7 +260,7 @@ export class TaskController {
       if (waitForSecondEscape) {
         await new Promise((resolve) => setTimeout(resolve, TWICE_MS));
       }
-      if (!this.#session) await adapter.watch('off');
+      if (!this.#session) await adapter.watch(this.#speaking ? 'escape' : 'off');
     } catch {
       // The helper has stopped, and its hooks went with it.
     }

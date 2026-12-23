@@ -220,6 +220,33 @@ function Body({ section, view }: { section: SectionName; view: SettingsView }) {
             ]}
           />
           <SpeechModel speech={view.speech} />
+          <Choices
+            legend="Read answers aloud"
+            value={settings.spokenReplies}
+            onChange={(spokenReplies) => void save({ spokenReplies })}
+            options={[
+              {
+                value: 'voice',
+                label: 'When I speak',
+                hint: 'Uses a voice on this computer. Talk, type or press Esc to stop it.',
+              },
+              { value: 'always', label: 'Always' },
+              { value: 'off', label: 'Never' },
+            ]}
+          />
+          <Field label="Speaking speed" hint="1 is normal.">
+            {(id) => (
+              <CommitInput
+                id={id}
+                type="number"
+                min={0.5}
+                max={2}
+                step={0.1}
+                value={String(settings.speechRate)}
+                onCommit={(value) => void save({ speechRate: Number(value) })}
+              />
+            )}
+          </Field>
         </Section>
       );
     case 'Shortcuts':
