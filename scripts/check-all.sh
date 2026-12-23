@@ -10,7 +10,7 @@ run lint-ui npx eslint src/renderer src/preload src/shared
 run lint-rest npx eslint . --ignore-pattern 'src/**'
 run format npx prettier --check .
 run test npx vitest run
-run app sh -c 'npx electron-vite build && node tests/e2e/smoke.mjs'
+run app sh -c 'npx electron-vite build && { node tests/e2e/pages.mjs & pages=$!; node tests/e2e/smoke.mjs; smoke=$?; wait $pages && [ $smoke = 0 ]; }'
 wait
 status=0
 for name in $names; do

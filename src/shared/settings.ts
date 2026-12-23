@@ -4,6 +4,7 @@ export const DEFAULT_MODEL = 'gpt-6.1-terra';
 
 export const approvalModeSchema = z.enum(['approve_all', 'approve_risky', 'guide_only']);
 
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const accelerator = z.string().min(1).max(60);
 
 export const settingsSchema = z.strictObject({
@@ -28,6 +29,10 @@ export const settingsSchema = z.strictObject({
   monthlyCapUsd: z.number().min(0).max(10_000),
   /** "Pause everything" in the tray. */
   paused: z.boolean(),
+  /** Local times such as 08:30, or null for off. */
+  morningBrief: clock.nullable(),
+  eveningRecap: clock.nullable(),
+  startAtLogin: z.boolean(),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -51,4 +56,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyCapUsd: 1,
   monthlyCapUsd: 10,
   paused: false,
+  morningBrief: null,
+  eveningRecap: null,
+  startAtLogin: false,
 };

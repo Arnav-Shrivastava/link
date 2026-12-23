@@ -16,6 +16,8 @@ export async function launchLink({ env = {}, args = [], settings } = {}) {
   });
   const problems = [];
   const watch = (page) => {
+    // Everything here is local, so a longer wait only delays a failure.
+    page.setDefaultTimeout(6000);
     page.on('pageerror', (error) => problems.push(error.message));
     page.on('console', (message) => {
       if (message.type() === 'error') problems.push(message.text());

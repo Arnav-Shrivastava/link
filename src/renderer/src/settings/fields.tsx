@@ -123,3 +123,71 @@ export function Choices<T extends string>({
     </fieldset>
   );
 }
+
+export function Toggle({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex max-w-xl cursor-pointer items-start gap-3">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => {
+          onChange(event.target.checked);
+        }}
+        className="mt-0.5 size-4 accent-accent"
+      />
+      <span>
+        <span className="block text-sm font-semibold">{label}</span>
+        {hint && <span className="block text-sm text-muted">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+/** A daily time that can be switched off. */
+export function ClockField({
+  label,
+  hint,
+  value,
+  usual,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  value: string | null;
+  usual: string;
+  onChange: (value: string | null) => void;
+}) {
+  return (
+    <div className="flex items-start gap-4">
+      <Toggle
+        label={label}
+        hint={hint}
+        checked={value !== null}
+        onChange={(on) => {
+          onChange(on ? usual : null);
+        }}
+      />
+      {value !== null && (
+        <input
+          type="time"
+          aria-label={`${label} time`}
+          value={value}
+          onChange={(event) => {
+            if (event.target.value) onChange(event.target.value);
+          }}
+          className={`${fieldStyle} w-28!`}
+        />
+      )}
+    </div>
+  );
+}

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import type { SettingsView } from '../../../shared/ipc';
-import { Choices, CommitInput, Field, fieldStyle, Section } from './fields';
+import { Choices, ClockField, CommitInput, Field, fieldStyle, Section, Toggle } from './fields';
 import { HotkeyField } from './HotkeyField';
 import { KeyForm } from './KeyForm';
 import { Permissions, usePermissions } from './Permissions';
 import { SpeechModel } from './SpeechModel';
 import { save, useSettings } from './store';
 
-const SECTIONS = ['OpenAI', 'Safety', 'Voice', 'Shortcuts', 'Appearance'] as const;
+const SECTIONS = ['OpenAI', 'Safety', 'Planning', 'Voice', 'Shortcuts', 'Appearance'] as const;
 type SectionName = (typeof SECTIONS)[number];
 
 export function SettingsPage({ view }: { view: SettingsView }) {
@@ -166,6 +166,34 @@ function Body({ section, view }: { section: SectionName; view: SettingsView }) {
           {permissions && Object.values(permissions).some((state) => state !== 'not_required') && (
             <Permissions states={permissions} />
           )}
+        </Section>
+      );
+    case 'Planning':
+      return (
+        <Section
+          title="Planning"
+          intro="Link prepares these on your computer, without AI and without changing anything."
+        >
+          <ClockField
+            label="Morning brief"
+            hint="Events, tasks and reminders for the day."
+            value={settings.morningBrief}
+            usual="08:30"
+            onChange={(morningBrief) => void save({ morningBrief })}
+          />
+          <ClockField
+            label="End-of-day recap"
+            hint="What you finished and what is still open."
+            value={settings.eveningRecap}
+            usual="18:00"
+            onChange={(eveningRecap) => void save({ eveningRecap })}
+          />
+          <Toggle
+            label="Start Link when I sign in"
+            hint="Reminders and timers need Link to be running. Missed ones appear the next time it starts."
+            checked={settings.startAtLogin}
+            onChange={(startAtLogin) => void save({ startAtLogin })}
+          />
         </Section>
       );
     case 'Voice':

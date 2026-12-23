@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import type { ActivityEntry, AssistantView, Page } from './assistant';
+import {
+  MEMORY_KINDS,
+  REPEATS,
+  type ActivityEntry,
+  type AssistantView,
+  type Page,
+} from './assistant';
 import { settingsPatchSchema, type Settings } from './settings';
 import type { OverlayView, TaskView } from './task';
 
@@ -10,6 +16,9 @@ export type PermissionName = z.infer<typeof permissionNameSchema>;
 export type PermissionState = 'granted' | 'missing' | 'not_required';
 
 const nothing = z.undefined();
+const id = z.string().min(1).max(100);
+const localDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const localTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
 
 /** Every request a window can make, which windows may make it, and the exact input allowed. */
 export const REQUESTS = {
@@ -50,6 +59,53 @@ export const REQUESTS = {
   /** Starts a task from the main window. Approvals still happen in the pill only. */
   'chat:send': { roles: ['settings'], input: z.string().trim().min(1).max(2000) },
   'chat:clear': { roles: ['settings'], input: nothing },
+  'memory:save': {
+    roles: ['settings'],
+    input: z.strictObject({
+      id: id.nullable(),
+      kind: z.enum(MEMORY_KINDS),
+      text: z.string().trim().min(1).max(500),
+    }),
+  },
+  'memory:delete': { roles: ['settings'], input: id },
+  'memory:clear': { roles: ['settings'], input: nothing },
+  'memory:export': { roles: ['settings'], input: nothing },
+  'plan:task': {
+    roles: ['settings'],
+    input: z.strictObject({
+      id: id.nullable(),
+      title: z.string().trim().min(1).max(300),
+      due: localDate.nullable(),
+    }),
+  },
+  'plan:toggle': { roles: ['settings'], input: id },
+  'plan:note': {
+    roles: ['settings'],
+    input: z.strictObject({ id: id.nullable(), text: z.string().trim().min(1).max(5000) }),
+  },
+  'plan:remind': {
+    roles: ['settings'],
+    input: z.strictObject({
+      text: z.string().trim().min(1).max(300),
+      at: localTime,
+      repeat: z.enum(REPEATS),
+    }),
+  },
+  'plan:snooze': { roles: ['settings'], input: id },
+  'plan:timer': {
+    roles: ['settings'],
+    input: z.strictObject({
+      label: z.string().trim().max(100),
+      kind: z.enum(['timer', 'focus']),
+      minutes: z.number().min(0.01).max(1440),
+      breakMinutes: z.number().min(0).max(60),
+    }),
+  },
+  'plan:remove': {
+    roles: ['settings'],
+    input: z.strictObject({ kind: z.enum(['task', 'note', 'reminder', 'timer']), id }),
+  },
+  'plan:brief': { roles: ['settings'], input: z.enum(['morning', 'evening']) },
   /** Opens a page that the last answers cite. Any other address is refused. */
   'source:open': { roles: ['pill', 'settings'], input: z.string().max(4000) },
   'speech:install': { roles: ['settings'], input: nothing },
@@ -81,35 +137,18 @@ export interface SpeechView {
   message: string | null;
 }
 
-export interface RequestOutput {
-  'task:submit': Outcome;
-  'task:decide': Outcome;
-  'task:stop': Outcome;
-  'task:escape': Outcome;
-  'task:resume': Outcome;
-  'task:next': Outcome;
+/** Requests that return something other than whether they worked. */
+interface SpecialOutput {
   'task:get': TaskView;
-  'pill:height': Outcome;
-  'pill:focus': Outcome;
-  'pill:hide': Outcome;
-  'pill:settings': Outcome;
   'speech:transcribe': { ok: true; text: string } | { ok: false; message: string };
   'settings:get': SettingsView;
-  'settings:update': Outcome;
-  'key:save': Outcome;
-  'key:delete': Outcome;
   'activity:get': ActivityEntry[];
-  'activity:clear': Outcome;
   'assistant:get': AssistantView;
-  'chat:send': Outcome;
-  'chat:clear': Outcome;
-  'source:open': Outcome;
-  'speech:install': Outcome;
-  'speech:remove': Outcome;
   'permissions:get': Record<PermissionName, PermissionState>;
-  'permissions:open': Outcome;
-  'settings:finish': Outcome;
 }
+export type RequestOutput = {
+  [N in RequestName]: N extends keyof SpecialOutput ? SpecialOutput[N] : Outcome;
+};
 
 export interface PushEvents {
   task: TaskView;

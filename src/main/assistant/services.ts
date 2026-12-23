@@ -3,7 +3,6 @@ import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { AssistantView } from '../../shared/assistant';
-import type { Outcome } from '../../shared/ipc';
 import type { Settings } from '../../shared/settings';
 import { ActivityLog, activitySchema } from '../core/activity';
 import { readJson } from '../core/json-file';
@@ -15,16 +14,23 @@ import type { HistoryEntry, RunAgent } from '../task/controller';
 import { ToolRunner } from '../tools/runner';
 import type { Tool } from '../tools/tool';
 import type { Handlers } from '../ui/ipc';
+import { createMemory, memorySchema } from '../memory/memory';
+import { createPlanning } from '../planning/feature';
+import type { Notice } from '../planning/planner';
+import { parseAssistantCommand } from './commands';
+import { OK } from './feature';
 import { Conversation } from './conversation';
+import { runDirect } from './direct';
 import { createAssistant, type AssistantOptions } from './loop';
-
-const OK: Outcome = { ok: true };
 
 export interface ServiceOptions {
   folder: string;
   encryption: Encryption;
   settings: () => Settings;
   onChange: (view: AssistantView) => void;
+  notify: (notice: Notice) => void;
+  /** Asks where to save, and writes the file. */
+  saveFile: (name: string, content: string) => Promise<void>;
 }
 
 /** Opens the encrypted store. If that fails, Link works for now and saves nothing. */
@@ -67,7 +73,19 @@ export async function createServices(options: ServiceOptions) {
     changed,
   );
   const conversation = new Conversation(changed);
-  const tools: Tool[] = [];
+  const memory = createMemory(
+    store.collection('memories', memorySchema),
+    changed,
+    options.saveFile,
+  );
+  const planning = createPlanning({
+    store,
+    notify: options.notify,
+    onChange: changed,
+    settings: options.settings,
+    agenda: () => Promise.resolve([]),
+  });
+  const tools: Tool[] = [...memory.tools, ...planning.tools];
   const runner = new ToolRunner({ tools: () => tools, settings: options.settings, log: activity });
 
   const addHistory = (entry: HistoryEntry) => {
@@ -89,10 +107,14 @@ export async function createServices(options: ServiceOptions) {
   const view = (): AssistantView => ({
     problem,
     chat: conversation.turns,
+    memories: memory.store.list(),
+    plan: planning.planner.view,
     spend: spend.view,
   });
 
   const handlers = {
+    ...memory.handlers,
+    ...planning.handlers,
     'assistant:get': view,
     'activity:get': () => activity.list(),
     'activity:clear': () => {
@@ -111,11 +133,24 @@ export async function createServices(options: ServiceOptions) {
     runner,
     handlers,
     addHistory,
-    settingsChanged: changed,
+    /** Carries out a clear command without the model. The gate still checks it. */
+    localCommand: (text: string): RunAgent | null => {
+      const call = parseAssistantCommand(text, new Date());
+      return call && runDirect(runner, call);
+    },
+    start: () => {
+      planning.planner.start();
+    },
+    settingsChanged: () => {
+      planning.planner.tick();
+      changed();
+    },
     createRouter: (
       parts: Pick<AssistantOptions, 'respond' | 'estimateCost' | 'useScreen'>,
-    ): RunAgent => createAssistant({ ...parts, runner, conversation, memories: () => [] }),
+    ): RunAgent =>
+      createAssistant({ ...parts, runner, conversation, memories: () => memory.store.lines() }),
     dispose: () => {
+      planning.planner.stop();
       store.close();
     },
   };

@@ -7,6 +7,7 @@ import { Mark } from '../ui/mark';
 import { Activity } from './Activity';
 import { Chat } from './Chat';
 import { Home } from './Home';
+import { MemoryPage } from './MemoryPage';
 import { showPage, useHome } from './store';
 
 export function App() {
@@ -18,6 +19,7 @@ export function App() {
   const content: Record<Page, React.ReactNode> = {
     Home: <Home />,
     Chat: <Chat />,
+    Memory: <MemoryPage />,
     Activity: <Activity />,
     Settings: <SettingsPage view={settings} />,
   };

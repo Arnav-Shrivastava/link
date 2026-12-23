@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { app, globalShortcut, nativeTheme, safeStorage, session, shell } from 'electron';
+import { app, dialog, globalShortcut, nativeTheme, safeStorage, session, shell } from 'electron';
 import type { Outcome, SettingsView } from '../shared/ipc';
 import { KeyVault, type Encryption } from './core/key-vault';
 import { checkKey } from './core/openai-key-check';
@@ -9,6 +9,7 @@ import { createModelClient } from './agent/client';
 import { prepareImage } from './agent/images';
 import { createResponder } from './core/openai';
 import { chargeFor, estimateCost, transcriptionCharge, type TokenUsage } from './core/prices';
+import { writeFileAtomic } from './core/json-file';
 import { errorText } from './core/redact';
 import { SettingsStore } from './core/settings-store';
 import { createAdapter, platformDefaults } from './platform';
@@ -16,6 +17,7 @@ import { SpeechService } from './speech/service';
 import { TaskController } from './task/controller';
 import { bindHotkeys } from './ui/hotkeys';
 import { registerIpc } from './ui/ipc';
+import { createNotifier } from './ui/notify';
 import { servePages } from './ui/pages';
 import { createTray } from './ui/tray';
 import { Windows } from './ui/windows';
@@ -55,6 +57,10 @@ export async function startLink(): Promise<void> {
   };
   const applySettings = () => {
     nativeTheme.themeSource = settings.current.theme;
+    // A development copy must not add itself to the user's startup apps.
+    if (app.isPackaged) {
+      app.setLoginItemSettings({ openAtLogin: settings.current.startAtLogin });
+    }
     const { hotkey, voiceHotkey } = settingsView();
     hotkeyProblem = bindHotkeys([
       { accelerator: hotkey, run: togglePill },
@@ -76,6 +82,15 @@ export async function startLink(): Promise<void> {
     settings: () => settings.current,
     onChange: (view) => {
       windows.push('assistant', view, ['settings']);
+    },
+    notify: createNotifier(() => void windows.showMain('Home')),
+    saveFile: async (name, content) => {
+      const window = windows.get('settings');
+      const options = { defaultPath: join(app.getPath('documents'), name) };
+      const { filePath } = await (window
+        ? dialog.showSaveDialog(window, options)
+        : dialog.showSaveDialog(options));
+      if (filePath) writeFileAtomic(filePath, content);
     },
   });
   const speech = new SpeechService(
@@ -107,6 +122,7 @@ export async function startLink(): Promise<void> {
     settings: () => settings.current,
     macKeys: platformDefaults.macKeys,
     addHistory: services.addHistory,
+    localCommand: services.localCommand,
     onChange: (view) => {
       windows.push('task', view, ['pill', 'settings']);
     },
@@ -270,6 +286,7 @@ export async function startLink(): Promise<void> {
 
   applySettings();
   windows.createPill();
+  services.start();
   if (settings.current.onboarded) await windows.showPill(false);
   else await windows.showMain('Home');
 }
