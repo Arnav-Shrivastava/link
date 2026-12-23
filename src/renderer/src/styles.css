@@ -54,6 +54,9 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 15px;
+  text-wrap: pretty;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -69,9 +72,11 @@ body {
   height: auto;
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 .drag {
   -webkit-app-region: drag;

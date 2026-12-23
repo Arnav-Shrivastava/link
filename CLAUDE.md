@@ -31,6 +31,7 @@ Electron, strict TypeScript, React, Vite (electron-vite), Tailwind, Framer Motio
 - `node tests/e2e/hotkey.mjs`: Windows only, presses the real hotkey
 - `npm run build:helper`: build the native helper (needs the .NET 10 SDK)
 - `npm run test:helper`, `node tests/e2e/{fast-path,smart-path,guide-path}.mjs`: Windows only, move the real mouse and keyboard; do not touch the PC. `LINK_TEST_MODEL` adds the voice test
+- `node tests/e2e/gallery.mjs`: capture every screen in light and dark to `artifacts/gallery/`
 - `npm run icons`: redraw icons from `build/mark.mjs`
 - `npm run build && npm run smoke`: build, launch the app, check its security settings
 

@@ -72,7 +72,12 @@ export function Pill() {
 
   const status = STATUS[listening ? 'listening' : transcribing ? 'transcribing' : task.status];
   const message = notice ?? task.message;
-  const expanded = task.steps.length > 0 || !!task.approval || !!message;
+  // The card or the question below already says what the current step is.
+  const steps =
+    task.approval || task.status === 'asking'
+      ? task.steps.filter((step) => step.state !== 'running')
+      : task.steps;
+  const expanded = steps.length > 0 || !!task.approval || !!message;
 
   return (
     <div
@@ -83,7 +88,7 @@ export function Pill() {
         void link.request('task:escape');
       }}
     >
-      <main className="panel-shadow overflow-hidden rounded-[26px] border border-line bg-surface">
+      <main className="panel-shadow overflow-hidden rounded-[26px] border border-line bg-surface transition-colors duration-150 has-[input:focus]:border-accent/60">
         <form
           className="drag flex h-[52px] items-center gap-2 pr-1.5 pl-1.5"
           onSubmit={(event) => {
@@ -187,14 +192,14 @@ export function Pill() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="space-y-3 border-t border-line px-4 pt-3 pb-4"
+              className="max-h-[560px] space-y-3 overflow-y-auto border-t border-line px-4 pt-3 pb-4"
             >
-              {task.steps.length > 0 && <Timeline steps={task.steps} />}
+              {steps.length > 0 && <Timeline steps={steps} />}
               {task.approval && <Approval approval={task.approval} />}
               {message && !task.approval && (
                 <p
                   aria-live="polite"
-                  className={`text-sm leading-relaxed break-words select-text ${notice || task.status === 'error' ? 'text-danger' : 'text-text'}`}
+                  className={`leading-relaxed break-words select-text ${task.status === 'asking' ? 'text-base font-semibold' : 'text-sm'} ${notice || task.status === 'error' ? 'text-danger' : 'text-text'}`}
                 >
                   {message}
                 </p>

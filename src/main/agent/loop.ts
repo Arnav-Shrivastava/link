@@ -194,7 +194,6 @@ export function createAgent(options: AgentOptions): RunAgent {
       invalid = 0;
 
       if (action.type === 'done') {
-        task.addStep('done', 'Finished')('done');
         return action.summary;
       }
       if (action.type === 'ask') {
